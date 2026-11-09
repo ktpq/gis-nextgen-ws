@@ -1,0 +1,54 @@
+using Microsoft.OpenApi.Models;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// 1. เปิดใช้งาน Controllers
+builder.Services.AddControllers();
+
+// 2. ตั้งค่า Swagger UI ให้พร้อมใช้งานทันที
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "NextGen Cinema API (Bootcamp)",
+        Version = "v1",
+        Description = "API สำหรับฝึกอบรม SQL Server Stored Procedure และ .NET Backend"
+    });
+});
+
+// 3. ตั้งค่า CORS เพื่อให้หน้าเว็บเรียกใช้ API ได้โดยไม่ติดบล็อก
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+// =========================================================================
+// TODO: ในช่วง Workshop ผู้สอนจะพานักศึกษาลงทะเบียน Dependency Injection ที่นี่
+// ตัวอย่าง: builder.Services.AddScoped<ICinemaRepository, CinemaRepository>();
+// =========================================================================
+
+var app = builder.Build();
+
+// 4. เปิดหน้า Swagger UI เสมอ
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "NextGen Cinema API v1");
+});
+
+// 5. ถ้าเข้าหน้าเว็บหลัก "/" ให้วิ่งไปเปิดหน้า "/swagger" อัตโนมัติ
+app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+
+app.UseStaticFiles();
+app.UseCors("AllowAll");
+app.UseAuthorization();
+app.MapControllers();
+
+app.Run();
+
