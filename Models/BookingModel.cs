@@ -1,5 +1,7 @@
 namespace NextGenCinema.Api.Models;
 
+// Model = หน้าตาข้อมูลที่ได้จาก SP BOOKING_Q (ชื่อ property ต้องตรงกับชื่อคอลัมน์ที่ SELECT)
+// ใช้ภายในเท่านั้น ไม่ส่งออก API ตรง ๆ ให้ใช้ BookingResponse แทน
 public class BookingModel
 {
     public int BookingId { set; get; }

@@ -2,6 +2,7 @@ using Newtonsoft.Json;
 
 namespace NextGenCinema.Api.DTOs;
 
+// DTO ฝั่งขาออก: ข้อมูลที่ API ส่งให้ client เลือกเฉพาะฟิลด์ที่จำเป็นจาก BookingModel
 public class BookingResponse
 {
     [JsonProperty("movieName")]
