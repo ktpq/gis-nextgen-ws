@@ -30,11 +30,15 @@ dotnet run --project WaterReport.Api.csproj
 
 เมื่อสำเร็จ API ตอบ HTTP 201 พร้อม `{"reportId": 123}` (`123` เป็นเพียงตัวอย่าง) ให้ติดตั้งหรืออัปเดต procedure ด้วย `sql/store/WATERREPORT_I.sql` ก่อนลอง POST เพราะ procedure ต้องคืน `ReportId` ของแถวที่สร้าง ส่วน `Status` และ `CreatedAt` ใช้ค่า default ในฐานข้อมูล
 
+เรียก `PUT /api/water-reports/{reportId}` เพื่อแก้รายงานที่มีอยู่ โดยส่ง `provinceId`, `categoryId`, `title`, `description`, `latitude`, `longitude` และ `status` ใน JSON body ค่า `status` ต้องเป็น `Pending`, `InProgress` หรือ `Resolved` เมื่อสำเร็จ API ตอบ HTTP 200 พร้อมข้อมูลแถวที่แก้; ถ้าไม่พบ `reportId` จะตอบ 404 ติดตั้ง procedure จาก `sql/store/WATERREPORT_U.sql` ก่อนลอง PUT
+
 ## โครงสร้าง API
 
 `WaterReportsController` รับ HTTP request และเรียก `IWaterReportService` จากนั้น `WaterReportService` เรียก `IWaterReportRepository` เพื่ออ่านข้อมูลผ่าน Dapper จาก `dbo.WATERREPORT_Q_ALL` ผลลัพธ์ถูก map เป็น `WaterReportQueryModel` ก่อนที่ service จะแปลงเป็น `WaterReportQueryResponseDto` สำหรับส่งกลับเป็น JSON
 
 สำหรับ POST, Controller รับ `WaterReportCreateRequestDto`; Service แปลงเป็น `WaterReportCreateModel`; Repository เรียก `dbo.WATERREPORT_I` และส่ง `ReportId` ที่สร้างกลับผ่าน `WaterReportCreateResponseDto`
+
+สำหรับ PUT, Controller รับ `WaterReportUpdateRequestDto`; Service แปลงเป็น `WaterReportUpdateModel`; Repository เรียก `dbo.WATERREPORT_U` แล้วส่งข้อมูลที่อัปเดตผ่าน `WaterReportUpdateResponseDto`
 
 ```bash
 dotnet build WaterReport.sln

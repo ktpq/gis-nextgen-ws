@@ -6,4 +6,7 @@ public interface IWaterReportRepository
 {
     Task<IReadOnlyList<WaterReportQueryModel>> GetAllWaterReportsAsync(CancellationToken cancellationToken);
     Task<int> CreateWaterReportAsync(WaterReportCreateModel report, CancellationToken cancellationToken);
+    Task<WaterReportUpdateModel?> UpdateWaterReportAsync(
+        WaterReportUpdateModel report,
+        CancellationToken cancellationToken);
 }

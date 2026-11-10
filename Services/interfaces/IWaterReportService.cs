@@ -9,4 +9,8 @@ public interface IWaterReportService
     Task<WaterReportCreateResponseDto> CreateWaterReportAsync(
         WaterReportCreateRequestDto request,
         CancellationToken cancellationToken);
+    Task<WaterReportUpdateResponseDto?> UpdateWaterReportAsync(
+        int reportId,
+        WaterReportUpdateRequestDto request,
+        CancellationToken cancellationToken);
 }

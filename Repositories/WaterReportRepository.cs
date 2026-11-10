@@ -48,4 +48,44 @@ public class WaterReportRepository : IWaterReportRepository
 
         return await connection.QuerySingleAsync<int>(command);
     }
+
+    public async Task<WaterReportUpdateModel?> UpdateWaterReportAsync(
+        WaterReportUpdateModel report,
+        CancellationToken cancellationToken)
+    {
+        await using var connection = new SqlConnection(_connectionString);
+        var parameters = new
+        {
+            PI_ReportId = report.ReportId,
+            PI_ProvinceId = report.ProvinceId,
+            PI_CategoryId = report.CategoryId,
+            PI_Title = report.Title,
+            PI_Description = report.Description,
+            PI_Latitude = report.Latitude,
+            PI_Longitude = report.Longitude,
+            PI_Status = report.Status
+        };
+        var command = new CommandDefinition(
+            "dbo.WATERREPORT_U",
+            parameters,
+            commandType: CommandType.StoredProcedure,
+            cancellationToken: cancellationToken);
+
+        try
+        {
+            return await connection.QuerySingleAsync<WaterReportUpdateModel>(command);
+        }
+        catch (SqlException exception) when (exception.Number == 50007)
+        {
+            return null;
+        }
+        catch (SqlException exception) when (exception.Number == 50004)
+        {
+            throw new ArgumentException("ProvinceId was not found.", nameof(report.ProvinceId), exception);
+        }
+        catch (SqlException exception) when (exception.Number == 50005)
+        {
+            throw new ArgumentException("CategoryId was not found.", nameof(report.CategoryId), exception);
+        }
+    }
 }

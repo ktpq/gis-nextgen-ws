@@ -21,6 +21,7 @@ builder.Services.AddSwaggerGen(options =>
         Description = "API สำหรับระบบรายงานข้อมูลน้ำ"
     });
     options.OperationFilter<WaterReportCreateRequestExampleFilter>();
+    options.OperationFilter<WaterReportUpdateRequestExampleFilter>();
 });
 
 builder.Services.AddCors(options =>

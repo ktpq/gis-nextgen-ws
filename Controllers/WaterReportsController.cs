@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using WaterReport.Api.DTOs.Request;
 using WaterReport.Api.DTOs.Response;
@@ -33,5 +34,25 @@ public class WaterReportsController : ControllerBase
     {
         var createdReport = await _service.CreateWaterReportAsync(request, cancellationToken);
         return StatusCode(StatusCodes.Status201Created, createdReport);
+    }
+
+    [HttpPut("{reportId:int}")]
+    [ProducesResponseType(typeof(WaterReportUpdateResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<WaterReportUpdateResponseDto>> UpdateWaterReportAsync(
+        [FromRoute, Range(1, int.MaxValue)] int reportId,
+        [FromBody] WaterReportUpdateRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var updatedReport = await _service.UpdateWaterReportAsync(reportId, request, cancellationToken);
+            return updatedReport is null ? NotFound() : Ok(updatedReport);
+        }
+        catch (ArgumentException exception)
+        {
+            return Problem(detail: exception.Message, statusCode: StatusCodes.Status400BadRequest);
+        }
     }
 }

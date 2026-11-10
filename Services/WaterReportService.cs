@@ -53,4 +53,42 @@ public class WaterReportService : IWaterReportService
         var reportId = await _repository.CreateWaterReportAsync(report, cancellationToken);
         return new WaterReportCreateResponseDto { ReportId = reportId };
     }
+
+    public async Task<WaterReportUpdateResponseDto?> UpdateWaterReportAsync(
+        int reportId,
+        WaterReportUpdateRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var report = new WaterReportUpdateModel
+        {
+            ReportId = reportId,
+            ProvinceId = request.ProvinceId,
+            CategoryId = request.CategoryId,
+            Title = request.Title.Trim(),
+            Description = request.Description,
+            Latitude = request.Latitude ?? throw new ArgumentException("Latitude is required.", nameof(request)),
+            Longitude = request.Longitude ?? throw new ArgumentException("Longitude is required.", nameof(request)),
+            Status = request.Status
+        };
+
+        var updated = await _repository.UpdateWaterReportAsync(report, cancellationToken);
+        if (updated is null)
+        {
+            return null;
+        }
+
+        return new WaterReportUpdateResponseDto
+        {
+            ReportId = updated.ReportId,
+            ProvinceId = updated.ProvinceId,
+            CategoryId = updated.CategoryId,
+            Title = updated.Title,
+            Description = updated.Description,
+            Latitude = updated.Latitude,
+            Longitude = updated.Longitude,
+            Status = updated.Status,
+            CreatedAt = updated.CreatedAt,
+            UpdatedAt = updated.UpdatedAt
+        };
+    }
 }
