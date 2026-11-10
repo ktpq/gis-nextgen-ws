@@ -17,8 +17,8 @@ public class WaterReportsController : ControllerBase
     }
 
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<WaterReportResponseDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<WaterReportResponseDto>>> GetAllWaterReportsAsync(CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(IReadOnlyList<WaterReportQueryResponseDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<WaterReportQueryResponseDto>>> GetAllWaterReportsAsync(CancellationToken cancellationToken)
     {
         var reports = await _service.GetAllWaterReportsAsync(cancellationToken);
         return Ok(reports);

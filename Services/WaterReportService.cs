@@ -15,11 +15,11 @@ public class WaterReportService : IWaterReportService
         _repository = repository;
     }
 
-    public async Task<IReadOnlyList<WaterReportResponseDto>> GetAllWaterReportsAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<WaterReportQueryResponseDto>> GetAllWaterReportsAsync(CancellationToken cancellationToken)
     {
         var reports = await _repository.GetAllWaterReportsAsync(cancellationToken);
 
-        return reports.Select(report => new WaterReportResponseDto
+        return reports.Select(report => new WaterReportQueryResponseDto
         {
             ReportId = report.ReportId,
             Title = report.Title,

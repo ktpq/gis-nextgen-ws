@@ -16,7 +16,7 @@ public class WaterReportRepository : IWaterReportRepository
             ?? throw new InvalidOperationException("Connection string 'DefaultDb' is not configured.");
     }
 
-    public async Task<IReadOnlyList<WaterReportModel>> GetAllWaterReportsAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<WaterReportQueryModel>> GetAllWaterReportsAsync(CancellationToken cancellationToken)
     {
         await using var connection = new SqlConnection(_connectionString);
         var command = new CommandDefinition(
@@ -24,7 +24,7 @@ public class WaterReportRepository : IWaterReportRepository
             commandType: CommandType.StoredProcedure,
             cancellationToken: cancellationToken);
 
-        var reports = await connection.QueryAsync<WaterReportModel>(command);
+        var reports = await connection.QueryAsync<WaterReportQueryModel>(command);
         return reports.AsList();
     }
 

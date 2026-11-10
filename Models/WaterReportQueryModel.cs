@@ -1,6 +1,6 @@
-namespace WaterReport.Api.DTOs.Response;
+namespace WaterReport.Api.Models;
 
-public sealed class WaterReportResponseDto
+public sealed class WaterReportQueryModel
 {
     public int ReportId { get; set; }
     public string Title { get; set; } = string.Empty;

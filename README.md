@@ -32,7 +32,7 @@ dotnet run --project WaterReport.Api.csproj
 
 ## โครงสร้าง API
 
-`WaterReportsController` รับ HTTP request และเรียก `IWaterReportService` จากนั้น `WaterReportService` เรียก `IWaterReportRepository` เพื่ออ่านข้อมูลผ่าน Dapper จาก `dbo.WATERREPORT_Q_ALL` ผลลัพธ์ถูก map เป็น `WaterReportModel` ก่อนที่ service จะแปลงเป็น `WaterReportResponseDto` สำหรับส่งกลับเป็น JSON
+`WaterReportsController` รับ HTTP request และเรียก `IWaterReportService` จากนั้น `WaterReportService` เรียก `IWaterReportRepository` เพื่ออ่านข้อมูลผ่าน Dapper จาก `dbo.WATERREPORT_Q_ALL` ผลลัพธ์ถูก map เป็น `WaterReportQueryModel` ก่อนที่ service จะแปลงเป็น `WaterReportQueryResponseDto` สำหรับส่งกลับเป็น JSON
 
 สำหรับ POST, Controller รับ `WaterReportCreateRequestDto`; Service แปลงเป็น `WaterReportCreateModel`; Repository เรียก `dbo.WATERREPORT_I` และส่ง `ReportId` ที่สร้างกลับผ่าน `WaterReportCreateResponseDto`
 
