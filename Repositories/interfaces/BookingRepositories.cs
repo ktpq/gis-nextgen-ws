@@ -20,7 +20,7 @@ public class BookingRepositories : IBookingRepositories
         using var conn = new SqlConnection(_constr);
         var param = new DynamicParameters();
 
-        param.Add("@PI_KEYWORD", request.Keyword);
+        param.Add("@KEYWORD", request.Keyword);
         
         return await conn.QueryAsync<BookingQueryModel>("BOOKING_Q", param, commandType: CommandType.StoredProcedure);
 

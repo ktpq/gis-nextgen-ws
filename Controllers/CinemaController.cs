@@ -20,7 +20,7 @@ public class CinemaController : ControllerBase
     }
 
     [HttpGet("booking")]
-    public async Task<List<BookingQueryResponse>> GetBooking([FromBody] BookingQueryRequest request)
+    public async Task<List<BookingQueryResponse>> GetBooking([FromQuery] BookingQueryRequest request)
     {
         // try
         // {
