@@ -4,7 +4,7 @@ using NextGenCinema.Repositories.interfaces;
 using NextGenCinema.Service.interfaces;
 
 
-namespace NextGenCinema.Service;
+// namespace NextGenCinema.Service;
 
 public class BookingService : IBookingService
 {
@@ -18,7 +18,7 @@ public class BookingService : IBookingService
     {
         Console.WriteLine("request" + request.Keyword);
         var result = await _bookingRepositories.BookingQueryAsync(request);
-        var response = result.Select(f => new BookingQueryResponse() { MovieName = "", Genre = ""});
+        var response = result.Select(f => new BookingQueryResponse() { MovieName = f.MovieName, Genre = f.Genre});
         return response.ToList();
         // var data = new BookingRepositories
         // {
