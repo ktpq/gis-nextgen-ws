@@ -1,0 +1,17 @@
+namespace WaterReport.Api.Models;
+
+public sealed class WaterReportModel
+{
+    public int ReportId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public string ProvinceCode { get; set; } = string.Empty;
+    public string ProvinceName { get; set; } = string.Empty;
+    public string? Region { get; set; }
+    public string CategoryName { get; set; } = string.Empty;
+    public decimal Latitude { get; set; }
+    public decimal Longitude { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
+}

@@ -1,8 +1,14 @@
 using Microsoft.OpenApi.Models;
+using WaterReport.Api.Repositories;
+using WaterReport.Api.Repositories.Interfaces;
+using WaterReport.Api.Services;
+using WaterReport.Api.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddScoped<IWaterReportRepository, WaterReportRepository>();
+builder.Services.AddScoped<IWaterReportService, WaterReportService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
