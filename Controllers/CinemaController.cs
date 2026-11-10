@@ -20,10 +20,10 @@ public class CinemaController : ControllerBase
     }
 
     [HttpGet("booking")]
-    public async Task<BookingQueryResponse> GetBooking([FromBody] BookingQueryRequest request)
+    public async Task<List<BookingQueryResponse>> GetBooking([FromBody] BookingQueryRequest request)
     {
-        try
-        {
+        // try
+        // {
             // Console.WriteLine($"Keyword: {request.Keyword}");
 
             // var connStr = _config.GetConnectionString("DefaultDb");
@@ -31,10 +31,10 @@ public class CinemaController : ControllerBase
             // await conn.OpenAsync();
 
             return await _bookingService.BookingQueryAsync(request);
-        }
-        catch (Exception)
-        {
-            return new BookingQueryResponse{ MovieName = "",Genre = "" };
-        }
+        // }
+        // catch (Exception)
+        // {
+        //     return new BookingQueryResponse{ MovieName = "",Genre = "" };
+        // }
     }
 }

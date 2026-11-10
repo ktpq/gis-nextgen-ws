@@ -5,5 +5,5 @@ namespace NextGenCinema.Service.interfaces;
 
 public interface IBookingService
 {
-    Task<BookingQueryResponse> BookingQueryAsync(BookingQueryRequest request);
+    Task<List<BookingQueryResponse>> BookingQueryAsync(BookingQueryRequest request);
 }

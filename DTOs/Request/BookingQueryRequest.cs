@@ -9,5 +9,5 @@ public class BookingQueryRequest
     [Required]
     // [JsonPropertyName("keyword")]
     [FromQuery(Name = "keyword")]
-    public string Keyword { get; set; } = string.Empty;
+    public string? Keyword { get; set; } = string.Empty;
 }

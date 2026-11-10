@@ -18,6 +18,8 @@ public class BookingService : IBookingService
     {
         Console.WriteLine("request" + request.Keyword);
         var result = await _bookingRepositories.BookingQueryAsync(request);
+        var response = result.Select(f => new BookingQueryResponse() { MovieName = "", Genre = ""});
+        return response.ToList();
         // var data = new BookingRepositories
         // {
             
