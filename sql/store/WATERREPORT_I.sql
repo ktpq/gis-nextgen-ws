@@ -7,8 +7,9 @@ CREATE OR ALTER PROCEDURE dbo.WATERREPORT_I
     @PI_Longitude DECIMAL(10,7)
 AS
 BEGIN
+    SET NOCOUNT ON;
 
-    INSERT INTO WaterReports (
+    INSERT INTO dbo.WaterReports (
         ProvinceId,
         CategoryId,
         Title,
@@ -25,4 +26,5 @@ BEGIN
         @PI_Longitude
     );
 
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS ReportId;
 END;

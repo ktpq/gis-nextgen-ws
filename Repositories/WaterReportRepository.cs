@@ -27,4 +27,25 @@ public class WaterReportRepository : IWaterReportRepository
         var reports = await connection.QueryAsync<WaterReportModel>(command);
         return reports.AsList();
     }
+
+    public async Task<int> CreateWaterReportAsync(WaterReportCreateModel report, CancellationToken cancellationToken)
+    {
+        await using var connection = new SqlConnection(_connectionString);
+        var parameters = new
+        {
+            PI_ProvinceId = report.ProvinceId,
+            PI_CategoryId = report.CategoryId,
+            PI_Title = report.Title,
+            PI_Description = report.Description,
+            PI_Latitude = report.Latitude,
+            PI_Longitude = report.Longitude
+        };
+        var command = new CommandDefinition(
+            "dbo.WATERREPORT_I",
+            parameters,
+            commandType: CommandType.StoredProcedure,
+            cancellationToken: cancellationToken);
+
+        return await connection.QuerySingleAsync<int>(command);
+    }
 }

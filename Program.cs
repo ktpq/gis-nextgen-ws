@@ -3,6 +3,7 @@ using WaterReport.Api.Repositories;
 using WaterReport.Api.Repositories.Interfaces;
 using WaterReport.Api.Services;
 using WaterReport.Api.Services.Interfaces;
+using WaterReport.Api.Swagger;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,7 @@ builder.Services.AddSwaggerGen(options =>
         Version = "v1",
         Description = "API สำหรับระบบรายงานข้อมูลน้ำ"
     });
+    options.OperationFilter<WaterReportCreateRequestExampleFilter>();
 });
 
 builder.Services.AddCors(options =>

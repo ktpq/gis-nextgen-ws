@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using WaterReport.Api.DTOs.Request;
 using WaterReport.Api.DTOs.Response;
 using WaterReport.Api.Services.Interfaces;
 
@@ -21,5 +22,16 @@ public class WaterReportsController : ControllerBase
     {
         var reports = await _service.GetAllWaterReportsAsync(cancellationToken);
         return Ok(reports);
+    }
+
+    [HttpPost]
+    [ProducesResponseType(typeof(WaterReportCreateResponseDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<WaterReportCreateResponseDto>> CreateWaterReportAsync(
+        [FromBody] WaterReportCreateRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var createdReport = await _service.CreateWaterReportAsync(request, cancellationToken);
+        return StatusCode(StatusCodes.Status201Created, createdReport);
     }
 }

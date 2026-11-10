@@ -1,4 +1,6 @@
+using WaterReport.Api.DTOs.Request;
 using WaterReport.Api.DTOs.Response;
+using WaterReport.Api.Models;
 using WaterReport.Api.Repositories.Interfaces;
 using WaterReport.Api.Services.Interfaces;
 
@@ -32,5 +34,23 @@ public class WaterReportService : IWaterReportService
             CreatedAt = report.CreatedAt,
             UpdatedAt = report.UpdatedAt
         }).ToList();
+    }
+
+    public async Task<WaterReportCreateResponseDto> CreateWaterReportAsync(
+        WaterReportCreateRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var report = new WaterReportCreateModel
+        {
+            ProvinceId = request.ProvinceId,
+            CategoryId = request.CategoryId,
+            Title = request.Title.Trim(),
+            Description = request.Description,
+            Latitude = request.Latitude ?? throw new ArgumentException("Latitude is required.", nameof(request)),
+            Longitude = request.Longitude ?? throw new ArgumentException("Longitude is required.", nameof(request))
+        };
+
+        var reportId = await _repository.CreateWaterReportAsync(report, cancellationToken);
+        return new WaterReportCreateResponseDto { ReportId = reportId };
     }
 }
