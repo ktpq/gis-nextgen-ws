@@ -32,8 +32,15 @@ public class WaterReportsController : ControllerBase
         [FromBody] WaterReportCreateRequestDto request,
         CancellationToken cancellationToken)
     {
-        var createdReport = await _service.CreateWaterReportAsync(request, cancellationToken);
-        return StatusCode(StatusCodes.Status201Created, createdReport);
+        try
+        {
+            var createdReport = await _service.CreateWaterReportAsync(request, cancellationToken);
+            return StatusCode(StatusCodes.Status201Created, createdReport);
+        }
+        catch (ArgumentException exception)
+        {
+            return Problem(detail: exception.Message, statusCode: StatusCodes.Status400BadRequest);
+        }
     }
 
     [HttpPut("{reportId:int}")]

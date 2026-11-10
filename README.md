@@ -28,7 +28,7 @@ dotnet run --project WaterReport.Api.csproj
 }
 ```
 
-เมื่อสำเร็จ API ตอบ HTTP 201 พร้อม `{"reportId": 123}` (`123` เป็นเพียงตัวอย่าง) ให้ติดตั้งหรืออัปเดต procedure ด้วย `sql/store/WATERREPORT_I.sql` ก่อนลอง POST เพราะ procedure ต้องคืน `ReportId` ของแถวที่สร้าง ส่วน `Status` และ `CreatedAt` ใช้ค่า default ในฐานข้อมูล
+เมื่อสำเร็จ API ตอบ HTTP 201 พร้อม `{"reportId": 123}` (`123` เป็นเพียงตัวอย่าง) ให้ติดตั้งหรืออัปเดต procedure ด้วย `sql/store/WATERREPORT_I.sql` ก่อนลอง POST เพราะ procedure ต้องคืน `ReportId` ของแถวที่สร้างและตรวจ Title, พิกัด, จังหวัด และหมวดหมู่ หากข้อมูลไม่ถูกต้อง API ตอบ HTTP 400 ส่วน `Status` และ `CreatedAt` ใช้ค่า default ในฐานข้อมูล
 
 เรียก `PUT /api/water-reports/{reportId}` เพื่อแก้รายงานที่มีอยู่ โดยส่ง `provinceId`, `categoryId`, `title`, `description`, `latitude`, `longitude` และ `status` ใน JSON body ค่า `status` ต้องเป็น `Pending`, `InProgress` หรือ `Resolved` เมื่อสำเร็จ API ตอบ HTTP 200 พร้อมข้อมูลแถวที่แก้; ถ้าไม่พบ `reportId` จะตอบ 404 ติดตั้ง procedure จาก `sql/store/WATERREPORT_U.sql` ก่อนลอง PUT
 

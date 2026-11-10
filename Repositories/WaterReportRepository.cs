@@ -46,7 +46,30 @@ public class WaterReportRepository : IWaterReportRepository
             commandType: CommandType.StoredProcedure,
             cancellationToken: cancellationToken);
 
-        return await connection.QuerySingleAsync<int>(command);
+        try
+        {
+            return await connection.QuerySingleAsync<int>(command);
+        }
+        catch (SqlException exception) when (exception.Number == 50001)
+        {
+            throw new ArgumentException("Title is required.", nameof(report.Title), exception);
+        }
+        catch (SqlException exception) when (exception.Number == 50002)
+        {
+            throw new ArgumentException("Invalid latitude.", nameof(report.Latitude), exception);
+        }
+        catch (SqlException exception) when (exception.Number == 50003)
+        {
+            throw new ArgumentException("Invalid longitude.", nameof(report.Longitude), exception);
+        }
+        catch (SqlException exception) when (exception.Number == 50004)
+        {
+            throw new ArgumentException("ProvinceId was not found.", nameof(report.ProvinceId), exception);
+        }
+        catch (SqlException exception) when (exception.Number == 50005)
+        {
+            throw new ArgumentException("CategoryId was not found.", nameof(report.CategoryId), exception);
+        }
     }
 
     public async Task<WaterReportUpdateModel?> UpdateWaterReportAsync(
