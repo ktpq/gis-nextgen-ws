@@ -6,6 +6,6 @@ using NextGenCinema.DTOs.Requests;
 
 public interface IBookingService {
 
-    Task<BookingQueryResponseDto> BookingQueryAsync(BookingQueryRequestDto request);
+    Task<List<BookingQueryResponseDto>> BookingQueryAsync(BookingQueryRequestDto request);
 
 }

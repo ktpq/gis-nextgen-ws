@@ -4,6 +4,10 @@ using NextGenCinema.Services.interfaces;
 using NextGenCinema.DTOs.Responses;
 using NextGenCinema.DTOs.Requests;
 
+using NextGenCinema.Repositories;
+using NextGenCinema.Repositories.interfaces;
+
+
 
 
 public class BookingService: IBookingService {
@@ -11,13 +15,11 @@ public class BookingService: IBookingService {
     public BookingService(IBookingRepositories bookingRepositories){
         _bookingRepository = bookingRepositories;
     }
-    public async Task<BookingQueryResponseDto> BookingQueryAsync(BookingQueryRequestDto request){
+    public async Task<List<BookingQueryResponseDto>> BookingQueryAsync(BookingQueryRequestDto request){
 
         Console.WriteLine("Request" + request.Keyword);
         var result = await _bookingRepository.BookingQueryAsync(request);
-        var data = new BookingQueryResponseDto {
-            
-        }
-        // return new BookingQueryResponseDto{ MoiveName = "", Genre = ""};
+        var response = result.Select(f => new BookingQueryResponseDto() { TitleName = f.TitleName, Genre = f.Genre, CustomerName = f.CustomerName });
+        return response.ToList();
     }
 }

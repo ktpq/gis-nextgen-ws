@@ -22,18 +22,9 @@ public class CinemaController : ControllerBase
     }
 
     [HttpGet("booking")]
-    public async Task<BookingQueryResponseDto> GetBooking([FromQuery] BookingQueryRequestDto request)
+    public async Task<List<BookingQueryResponseDto>> GetBooking([FromQuery] BookingQueryRequestDto request)
     {
-        
-        try
-        {
-            return await _bookingService.BookingQueryAsync(request);
-            
-        }
-        catch (Exception ex)
-        {
-            return new BookingQueryResponseDto{ MoiveName = "", Genre = ""};
-        }
+        return await _bookingService.BookingQueryAsync(request);
     }
 }
 

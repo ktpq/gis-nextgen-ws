@@ -2,6 +2,9 @@ using Microsoft.OpenApi.Models;
 using NextGenCinema.Services.interfaces;
 using NextGenCinema.Services;
 
+using NextGenCinema.Repositories;
+using NextGenCinema.Repositories.interfaces;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. เปิดใช้งาน Controllers
@@ -31,6 +34,7 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddTransient<IBookingService, BookingService>();
+builder.Services.AddTransient<IBookingRepositories, BookingRepositories>(); // TODO: ในช่วง Workshop ผู้สอนจะพานักศึกษาลงทะเบียน Dependency Injection ที่นี่>
 
 // =========================================================================
 // TODO: ในช่วง Workshop ผู้สอนจะพานักศึกษาลงทะเบียน Dependency Injection ที่นี่

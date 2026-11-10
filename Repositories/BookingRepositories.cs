@@ -8,6 +8,8 @@ using System.Data;
 using NextGenCinema.DTOs.Requests;
 using NextGenCinema.DTOs.Responses;
 
+
+namespace NextGenCinema.Repositories;
 public class BookingRepositories: IBookingRepositories {
     private readonly string _constr;
     private readonly IConfiguration _configuration;
