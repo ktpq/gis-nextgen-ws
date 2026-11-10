@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NextGenCinema.Api", "NextGenCinema.Api\NextGenCinema.Api.csproj", "{BFF1D0E7-3911-4CA1-A580-EBE54F25736E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NextGenCinema.Api", "NextGenCinema.Api.csproj", "{4425F7BA-981A-433C-84FF-1E1146F38209}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -14,9 +14,9 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{BFF1D0E7-3911-4CA1-A580-EBE54F25736E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{BFF1D0E7-3911-4CA1-A580-EBE54F25736E}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{BFF1D0E7-3911-4CA1-A580-EBE54F25736E}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{BFF1D0E7-3911-4CA1-A580-EBE54F25736E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4425F7BA-981A-433C-84FF-1E1146F38209}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4425F7BA-981A-433C-84FF-1E1146F38209}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4425F7BA-981A-433C-84FF-1E1146F38209}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4425F7BA-981A-433C-84FF-1E1146F38209}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

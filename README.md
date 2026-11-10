@@ -9,9 +9,9 @@
    git clone https://gitlab-byc.cdg.co.th/training1/nextgen/nextgen-ws.git
    ```
 
-2. เข้าไปยังโฟลเดอร์โปรเจกต์ API:
+2. เข้าไปยังโฟลเดอร์โปรเจกต์:
    ```bash
-   cd nextgen-ws/NextGenCinema.Api
+   cd nextgen-ws
    ```
 
 3. สั่งรันโปรเจกต์:
