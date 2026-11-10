@@ -1,9 +1,12 @@
 using Microsoft.OpenApi.Models;
+using NextGenCinema.Api.Repositories;
+using NextGenCinema.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. เปิดใช้งาน Controllers
 builder.Services.AddControllers();
+
 
 // 2. ตั้งค่า Swagger UI ให้พร้อมใช้งานทันที
 builder.Services.AddEndpointsApiExplorer();
@@ -17,7 +20,11 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// 3. ตั้งค่า CORS เพื่อให้หน้าเว็บเรียกใช้ API ได้โดยไม่ติดบล็อก
+// 3. Register All Interface and Concreate Class
+builder.Services.AddTransient<IBookingService, BookingService>();
+builder.Services.AddTransient<IBookingRepository, BookingRepository>();
+
+// 4. ตั้งค่า CORS เพื่อให้หน้าเว็บเรียกใช้ API ได้โดยไม่ติดบล็อก
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
