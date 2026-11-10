@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 
-namespace NextGenCinema.Api.Controllers;
+namespace WaterReport.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -22,7 +22,7 @@ public class HealthController : ControllerBase
             var connStr = _config.GetConnectionString("DefaultDb");
             using var conn = new SqlConnection(connStr);
             await conn.OpenAsync();
-            return Ok(new { status = "Success", message = "เชื่อมต่อฐานข้อมูล NextGenCinemaDb สำเร็จ พร้อมเริ่มทำ Workshop!" });
+            return Ok(new { status = "Success", message = "เชื่อมต่อฐานข้อมูลสำเร็จ" });
         }
         catch (Exception ex)
         {
