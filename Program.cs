@@ -12,6 +12,8 @@ builder.Services.AddScoped<IWaterReportRepository, WaterReportRepository>();
 builder.Services.AddScoped<IWaterReportService, WaterReportService>();
 builder.Services.AddScoped<IProvinceRepository, ProvinceRepository>();
 builder.Services.AddScoped<IProvinceService, ProvinceService>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
