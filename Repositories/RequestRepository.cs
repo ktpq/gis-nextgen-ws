@@ -91,4 +91,38 @@ public class RequestRepository : IRequestRepository
             return ([.. result], spParam.Get<int>("PO_TOTAL_COUNT"));
         }
     }
+
+    public async Task<(RequestDetailModel? Detail, List<RequestImageModel> Images, List<StatusHistoryModel> History)>
+        GetByIdAsync(int requestId, int userId, string role)
+    {
+        using (SqlConnection conn = new(_conStr))
+        {
+            var spParam = new DynamicParameters();
+            spParam.Add("PI_REQUEST_ID", requestId, DbType.Int32, ParameterDirection.Input);
+            spParam.Add("PI_USER_ID", userId, DbType.Int32, ParameterDirection.Input);
+            spParam.Add("PI_ROLE", role, DbType.String, ParameterDirection.Input, size: 20);
+
+            spParam.Add("PO_STATUS", dbType: DbType.Int32, direction: ParameterDirection.Output);
+            spParam.Add("PO_STATUS_MSG", dbType: DbType.String, direction: ParameterDirection.Output, size: 4000);
+            spParam.Add("PO_ERROR_DETAIL", dbType: DbType.String, direction: ParameterDirection.Output, size: 4000);
+
+            // SP คืน 3 result set (คำร้อง / รูป / ประวัติ) จึงต้องใช้ QueryMultipleAsync
+            // ยัดเป็นชุดเดียวไม่ได้เพราะถ้า join รูปกับประวัติเข้าด้วยกัน แถวจะคูณกัน
+            using var grid = await conn.QueryMultipleAsync("REQUESTS_DETAIL_Q", spParam, commandType: CommandType.StoredProcedure);
+
+            // ต้องอ่านให้ครบทั้ง 3 ชุดตามลำดับ ก่อนจะแตะ output param
+            // ถ้าอ่าน PO_STATUS ก่อน จะได้ null เงียบ ๆ โดยไม่มี error
+            var detail = (await grid.ReadAsync<RequestDetailModel>()).FirstOrDefault();
+            var images = (await grid.ReadAsync<RequestImageModel>()).ToList();
+            var history = (await grid.ReadAsync<StatusHistoryModel>()).ToList();
+
+            var status = spParam.Get<int>("PO_STATUS");
+            if (status != 1)
+            {
+                throw new InvalidOperationException(spParam.Get<string>("PO_STATUS_MSG"));
+            }
+
+            return (detail, images, history);
+        }
+    }
 }

@@ -54,6 +54,40 @@ public class RequestController : ControllerBase
         }
     }
 
+    // GET api/request/{id}
+    //
+    // {id:int} เป็น route constraint ทำให้ /api/request/abc ตกไปตั้งแต่ชั้น routing
+    // ไม่หลุดเข้ามาแล้วค่อย parse พังข้างใน
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<RequestDetailResponse>> GetById(int id)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthorized(new { status = "Failed", message = "ไม่สามารถระบุตัวตนผู้ใช้ได้" });
+        }
+
+        var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+        
+        try
+        {
+            var result = await _requestService.GetByIdAsync(id, userId, role);
+
+            // ตอบ 404 เหมือนกันทั้งกรณีไม่มีคำร้องใบนี้จริง และกรณีมีแต่ไม่ใช่ของคนที่ขอ
+            // ถ้าแยกเป็น 403 กับ 404 คนยิงจะไล่ id ไปเรื่อย ๆ แล้วอ่านจากรหัสได้ว่า
+            // ระบบมีคำร้องทั้งหมดกี่ใบและ id ไหนมีอยู่จริง
+            if (result is null)
+            {
+                return NotFound(new { status = "Failed", message = "ไม่พบคำร้องที่ระบุ" });
+            }
+
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { status = "Failed", message = ex.Message });
+        }
+    }
+
     // POST api/request
     //
     // รับเป็น multipart/form-data เพราะมีไฟล์รูปแนบมาด้วย

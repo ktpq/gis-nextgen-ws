@@ -13,4 +13,9 @@ public interface IRequestRepository
     // SP จะปฏิเสธ role ที่ไม่รู้จัก (fail closed) ไม่ใช่ปล่อยให้เห็นทั้งหมด
     // คืนยอดรวมแยกจากแถว เพราะถ้าหน้าที่ขอเลยท้ายไปแล้วจะไม่มีแถวให้แนบยอดรวมมาด้วย
     Task<(List<RequestListModel> Rows, int TotalCount)> ListAsync(int userId, string role, ListRequestParameter param);
+
+    // Detail เป็น null = ไม่พบ หรือไม่มีสิทธิ์ดู (SP ไม่แยกสองกรณีนี้โดยตั้งใจ)
+    // Images/History จะว่างด้วยเสมอเมื่อ Detail เป็น null
+    Task<(RequestDetailModel? Detail, List<RequestImageModel> Images, List<StatusHistoryModel> History)>
+        GetByIdAsync(int requestId, int userId, string role);
 }

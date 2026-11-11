@@ -74,6 +74,61 @@ public class RequestService : IRequestService
         };
     }
 
+    public async Task<RequestDetailResponse?> GetByIdAsync(int requestId, int userId, string role)
+    {
+        var (detail, images, history) = await _repo.GetByIdAsync(requestId, userId, role);
+
+        // ไม่พบ กับ ไม่มีสิทธิ์ ถูกยุบเป็นเคสเดียวกันตั้งแต่ใน SP แล้ว
+        // ถ้าแยกเป็น 404 กับ 403 คนยิงจะอ่านจากรหัสได้ว่า id ไหนมีอยู่จริงในระบบ
+        if (detail is null)
+        {
+            return null;
+        }
+
+        return new RequestDetailResponse
+        {
+            Id = detail.Id,
+            Code = detail.Code,
+            UserId = detail.UserId,
+            ReporterName = detail.ReporterName,
+            ReporterPhone = detail.ReporterPhone,
+            TechnicianId = detail.TechnicianId,
+            TechnicianName = detail.TechnicianName,
+            Title = detail.Title,
+            Description = detail.Description,
+            Latitude = detail.Latitude,
+            Longitude = detail.Longitude,
+            Status = detail.Status,
+            DisplayStatus = detail.DisplayStatus,
+            Priority = detail.Priority,
+
+            CreatedAt = DateTime.SpecifyKind(detail.CreatedAt, DateTimeKind.Utc),
+            CompletedAt = ToUtc(detail.CompletedAt),
+            ApprovedAt = ToUtc(detail.ApprovedAt),
+            StartedAt = ToUtc(detail.StartedAt),
+
+            Images = [.. images.Select(i => new RequestImageDetailResponse
+            {
+                ImageId = i.ImageId,
+                ObjectKey = i.ObjectKey,
+                ImageUrl = _storage.BuildPublicUrl(i.ObjectKey),
+                Stage = i.Stage,
+                UploadedAt = DateTime.SpecifyKind(i.UploadedAt, DateTimeKind.Utc)
+            })],
+
+            History = [.. history.Select(h => new StatusHistoryResponse
+            {
+                HistoryId = h.HistoryId,
+                Status = h.Status,
+                ChangedBy = h.ChangedBy,
+                ChangedByName = h.ChangedByName,
+                ChangedByRole = h.ChangedByRole,
+                ChangedAt = DateTime.SpecifyKind(h.ChangedAt, DateTimeKind.Utc),
+                Comment = h.Comment
+            })]
+        };
+    }
+
     private RequestListItemResponse MapToListItem(RequestListModel row)
     {
         return new RequestListItemResponse
