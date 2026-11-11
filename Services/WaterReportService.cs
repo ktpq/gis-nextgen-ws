@@ -22,6 +22,8 @@ public class WaterReportService : IWaterReportService
         return reports.Select(report => new WaterReportQueryResponseDto
         {
             ReportId = report.ReportId,
+            ProvinceId = report.ProvinceId,
+            CategoryId = report.CategoryId,
             Title = report.Title,
             Description = report.Description,
             ProvinceCode = report.ProvinceCode,

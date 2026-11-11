@@ -6,6 +6,8 @@ BEGIN
 
     SELECT
         wr.ReportId,
+        wr.ProvinceId,
+        wr.CategoryId,
         wr.Title,
         wr.Description,
 

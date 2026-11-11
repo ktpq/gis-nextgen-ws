@@ -13,7 +13,7 @@ dotnet run --project WaterReport.Api.csproj
 
 เปิด `http://localhost:5050/swagger` แล้วเรียก `GET /api/Health/ping-db` เพื่อตรวจการเชื่อมต่อฐานข้อมูล หากต้องใช้ค่าการเชื่อมต่อเฉพาะเครื่อง ให้ตั้งค่า `ConnectionStrings__DefaultDb` ผ่าน environment variable หรือ .NET user secrets แทนการแก้ไขและ commit รหัสผ่าน
 
-เรียก `GET /api/water-reports` เพื่อดึงรายงานทั้งหมดผ่าน stored procedure `dbo.WATERREPORT_Q_ALL` ผลลัพธ์มี `waterLevelCentimeters` เป็นตัวเลขเซนติเมตรเสมอ ฐานข้อมูลต้องติดตั้ง procedure จาก `sql/store/WATERREPORT_Q_ALL.sql` ก่อน
+เรียก `GET /api/water-reports` เพื่อดึงรายงานทั้งหมดผ่าน stored procedure `dbo.WATERREPORT_Q_ALL` ผลลัพธ์มี `provinceId`, `categoryId` และ `waterLevelCentimeters` ฐานข้อมูลต้องติดตั้ง procedure จาก `sql/store/WATERREPORT_Q_ALL.sql` ก่อน
 
 เรียก `POST /api/water-reports` เพื่อเพิ่มรายงานใหม่ผ่าน `dbo.WATERREPORT_I` โดยส่ง JSON เช่น:
 
