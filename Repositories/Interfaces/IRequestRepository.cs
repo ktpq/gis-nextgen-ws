@@ -1,4 +1,4 @@
-using RoadReport.Api.DTOs;
+﻿using RoadReport.Api.DTOs;
 using RoadReport.Api.Models;
 
 namespace RoadReport.Api.Repositories;
@@ -23,6 +23,8 @@ public interface IRequestRepository
     Task<(List<RequestListModel> Rows, int TotalCount)> ListQueueAsync(int userId, string role, QueueRequestParameter param);
 
     // action ทั้งสามคืน (รหัสผล, ข้อความสำหรับผู้ใช้) ให้ชั้นบนแปลงเป็น HTTP status
+    Task<(string ResultCode, string? Message)> ApproveAsync(int requestId, int userId, string priority, string? comment);
+
     Task<(string ResultCode, string? Message)> AcceptAsync(int requestId, int userId);
 
     Task<(string ResultCode, string? Message)> StartAsync(int requestId, int userId, string? comment);

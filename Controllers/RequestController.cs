@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RoadReport.Api.Constants;
@@ -114,6 +114,25 @@ public class RequestController : ControllerBase
         {
             return BadRequest(new { status = "Failed", message = ex.Message });
         }
+    }
+
+    // POST api/request/{id}/approve
+    //
+    // แอดมินตรวจสอบคำร้อง ตั้งระดับความสำคัญ แล้วปล่อยเข้าคิวให้ช่างกดรับเอง
+    // ไม่มีการมอบหมายช่างตรงนี้ — งานเข้าคิวกลาง ช่างคนไหนก็รับได้ (REQUESTS_ACCEPT_U กันการแย่งกันไว้แล้ว)
+    [HttpPost("{id:int}/approve")]
+    [Authorize(Roles = UserRoles.Admin)]
+    public async Task<ActionResult<RequestDetailResponse>> Approve(int id, [FromBody] ApproveRequestParameter param)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthorized(new { status = "Failed", message = "ไม่สามารถระบุตัวตนผู้ใช้ได้" });
+        }
+
+        var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+        var (code, message, detail) = await _requestService.ApproveAsync(id, userId, role, param);
+
+        return MapActionResult(code, message, detail);
     }
 
     // POST api/request/{id}/accept

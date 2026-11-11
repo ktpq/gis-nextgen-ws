@@ -120,9 +120,18 @@ public class AuthController : ControllerBase
     [Authorize]
     public IActionResult Me()
     {
+        // claim ใน JWT เก็บทุกค่าเป็นสตริง ถ้าคืน userId ตรง ๆ จะได้ "5" ไม่ใช่ 5
+        // ซึ่งไม่ตรงกับ /login ที่คืนเป็นตัวเลข แล้วฝั่ง frontend จะเขียน
+        //   request.userId === currentUser.userId
+        // แล้วได้ 5 === "5" เป็น false โดยไม่มี error อะไรเตือนเลย
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+        {
+            return Unauthorized(new { status = "Failed", message = "ไม่สามารถระบุตัวตนผู้ใช้ได้" });
+        }
+
         return Ok(new
         {
-            userId = User.FindFirstValue(ClaimTypes.NameIdentifier),
+            userId,
             name = User.FindFirstValue(ClaimTypes.Name),
             email = User.FindFirstValue(ClaimTypes.Email),
             role = User.FindFirstValue(ClaimTypes.Role)

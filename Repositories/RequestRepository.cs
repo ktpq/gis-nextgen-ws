@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using System.Text.Json;
 using Dapper;
 using Microsoft.Data.SqlClient;
@@ -160,6 +160,19 @@ public class RequestRepository : IRequestRepository
         using (SqlConnection conn = new(_conStr))
         {
             await conn.ExecuteAsync("REQUESTS_ACCEPT_U", spParam, commandType: CommandType.StoredProcedure);
+            return ReadActionResult(spParam);
+        }
+    }
+
+    public async Task<(string ResultCode, string? Message)> ApproveAsync(int requestId, int userId, string priority, string? comment)
+    {
+        var spParam = BuildActionParams(requestId, userId);
+        spParam.Add("PI_PRIORITY", priority, DbType.AnsiString, ParameterDirection.Input, size: 20);
+        spParam.Add("PI_COMMENT", comment, DbType.String, ParameterDirection.Input, size: -1);
+
+        using (SqlConnection conn = new(_conStr))
+        {
+            await conn.ExecuteAsync("REQUESTS_APPROVE_U", spParam, commandType: CommandType.StoredProcedure);
             return ReadActionResult(spParam);
         }
     }

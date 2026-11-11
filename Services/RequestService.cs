@@ -1,4 +1,4 @@
-using RoadReport.Api.Constants;
+﻿using RoadReport.Api.Constants;
 using RoadReport.Api.DTOs;
 using RoadReport.Api.Models;
 using RoadReport.Api.Repositories;
@@ -73,6 +73,17 @@ public class RequestService : IRequestService
             TotalPages = totalCount == 0 ? 0 : (int)Math.Ceiling(totalCount / (double)param.PageSize),
             Items = [.. rows.Select(MapToListItem)]
         };
+    }
+
+    // แอดมินตั้งระดับความสำคัญแล้วปล่อยงานเข้าคิวช่าง
+    //
+    // userId ที่ส่งเข้า SP คือ id ของแอดมิน ไม่ใช่ของช่าง
+    // SP เอาไปเขียนเป็น changed_by ของแถวประวัติ ซึ่งมีผลกับการคำนวณ started_at
+    public async Task<(string ResultCode, string? Message, RequestDetailResponse? Detail)> ApproveAsync(
+        int requestId, int userId, string role, ApproveRequestParameter param)
+    {
+        var (code, message) = await _repo.ApproveAsync(requestId, userId, param.Priority, param.Comment);
+        return await WithFreshDetailAsync(code, message, requestId, userId, role);
     }
 
     public async Task<(string ResultCode, string? Message, RequestDetailResponse? Detail)> AcceptAsync(int requestId, int userId, string role)
