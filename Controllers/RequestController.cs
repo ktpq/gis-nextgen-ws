@@ -149,9 +149,18 @@ public class RequestController : ControllerBase
         }
 
         var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
-        var (code, message, detail) = await _requestService.AcceptAsync(id, userId, role);
 
-        return MapActionResult(code, message, detail);
+        try
+        {
+            var (code, message, detail) = await _requestService.AcceptAsync(id, userId, role);
+            return MapActionResult(code, message, detail);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // ถ้า SP ที่ดึงงานกลับมาปฏิเสธ จะได้ 400 พร้อมข้อความไทยที่หน้าจอแสดงได้
+            // ไม่ใช่ 500 ที่ตอบมาเป็น HTML แล้วฝั่งหน้าจออ่านสาเหตุไม่ออก
+            return BadRequest(new { status = "Failed", message = ex.Message });
+        }
     }
 
     // POST api/request/{id}/start
@@ -168,9 +177,16 @@ public class RequestController : ControllerBase
         }
 
         var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
-        var (code, message, detail) = await _requestService.StartAsync(id, userId, role, param ?? new StartRequestParameter());
 
-        return MapActionResult(code, message, detail);
+        try
+        {
+            var (code, message, detail) = await _requestService.StartAsync(id, userId, role, param ?? new StartRequestParameter());
+            return MapActionResult(code, message, detail);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { status = "Failed", message = ex.Message });
+        }
     }
 
     // POST api/request/{id}/complete
