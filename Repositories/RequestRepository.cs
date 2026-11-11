@@ -1,0 +1,59 @@
+using System.Data;
+using System.Text.Json;
+using Dapper;
+using Microsoft.Data.SqlClient;
+using RoadReport.Api.DTOs;
+using RoadReport.Api.Models;
+
+namespace RoadReport.Api.Repositories;
+
+// Repository = ชั้นเดียวที่คุยกับฐานข้อมูล (ไม่ใส่ business logic ที่นี่)
+// SP ที่ใช้อยู่ใน Database/04_sp_requests_i.sql
+public class RequestRepository : IRequestRepository
+{
+    private readonly string _conStr;
+
+    public RequestRepository(IConfiguration config)
+    {
+        _conStr = config.GetConnectionString("DefaultDb") ?? string.Empty;
+    }
+
+    public async Task<RequestModel?> CreateAsync(int userId, CreateRequestParameter param, IReadOnlyList<string> objectKeys)
+    {
+        // SP รับรูปเป็น JSON array ของ string แล้วแตกเป็นแถวด้วย OPENJSON
+        // เลือกวิธีนี้แทน table-valued parameter เพราะไม่ต้องสร้าง type เพิ่มใน DB
+        // และ copy ค่าไปรันเองใน SSMS ตอน debug ได้เลย
+        // ไม่แนบรูป -> ส่ง NULL ไม่ใช่ "[]" เพื่อให้ SP เช็คด้วย IS NOT NULL ได้ตรงไปตรงมา
+        var imageKeysJson = objectKeys.Count > 0
+            ? JsonSerializer.Serialize(objectKeys)
+            : null;
+
+        using (SqlConnection conn = new(_conStr))
+        {
+            var spParam = new DynamicParameters();
+            spParam.Add("PI_USER_ID", userId, DbType.Int32, ParameterDirection.Input);
+            spParam.Add("PI_TITLE", param.Title, DbType.String, ParameterDirection.Input, size: 150);
+            spParam.Add("PI_DESCRIPTION", param.Description, DbType.String, ParameterDirection.Input, size: -1);
+            spParam.Add("PI_LATITUDE", param.Latitude, DbType.Decimal, ParameterDirection.Input);
+            spParam.Add("PI_LONGITUDE", param.Longitude, DbType.Decimal, ParameterDirection.Input);
+            spParam.Add("PI_IMAGE_KEYS", imageKeysJson, DbType.String, ParameterDirection.Input, size: -1);
+
+            spParam.Add("PO_REQUEST_ID", dbType: DbType.Int32, direction: ParameterDirection.Output);
+            spParam.Add("PO_STATUS", dbType: DbType.Int32, direction: ParameterDirection.Output);
+            spParam.Add("PO_STATUS_MSG", dbType: DbType.String, direction: ParameterDirection.Output, size: 4000);
+            spParam.Add("PO_ERROR_DETAIL", dbType: DbType.String, direction: ParameterDirection.Output, size: 4000);
+
+            var result = await conn.QueryAsync<RequestModel>("REQUESTS_I", spParam, commandType: CommandType.StoredProcedure);
+
+            // output params อ่านได้หลัง result set ถูกอ่านจนครบแล้วเท่านั้น
+            var status = spParam.Get<int>("PO_STATUS");
+            if (status != 1)
+            {
+                // ส่งเฉพาะข้อความที่ปลอดภัยต่อผู้ใช้ (PO_ERROR_DETAIL เป็นรายละเอียดเทคนิค ไม่ส่งออก API)
+                throw new InvalidOperationException(spParam.Get<string>("PO_STATUS_MSG"));
+            }
+
+            return result.FirstOrDefault();
+        }
+    }
+}

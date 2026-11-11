@@ -122,8 +122,30 @@ builder.Services.AddAuthorization();
 builder.Services.AddTransient<IAuthService, AuthService>();
 builder.Services.AddTransient<IAuthRepository, AuthRepository>();
 builder.Services.AddTransient<IJwtTokenService, JwtTokenService>();
+builder.Services.AddTransient<IStorageService, MinioStorageService>();
+builder.Services.AddTransient<IRequestService, RequestService>();
+builder.Services.AddTransient<IRequestRepository, RequestRepository>();
 
 var app = builder.Build();
+
+// สร้าง bucket ใน MinIO ถ้ายังไม่มี + ตั้ง policy ให้อ่านรูปได้แบบสาธารณะ
+// ทำตอน startup เพื่อให้ clone โปรเจกต์มาแล้วรันได้เลย ไม่ต้องไปกดสร้าง bucket เองใน console
+// ถ้า MinIO ยังไม่ขึ้น แอปจะไม่ล้ม แค่ log ไว้ แล้วไปพังตอนอัปรูปจริงพร้อมข้อความที่ชัดกว่า
+using (var scope = app.Services.CreateScope())
+{
+    var storage = scope.ServiceProvider.GetRequiredService<IStorageService>();
+    var startupLogger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
+    try
+    {
+        await storage.EnsureBucketAsync();
+    }
+    catch (Exception ex)
+    {
+        startupLogger.LogError(ex, "เตรียม bucket ใน MinIO ไม่สำเร็จ ตรวจว่า service ที่ {Endpoint} ทำงานอยู่หรือไม่",
+            builder.Configuration["Minio:Endpoint"]);
+    }
+}
 
 // 5. เปิดหน้า Swagger UI เสมอ
 app.UseSwagger();
