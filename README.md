@@ -32,6 +32,8 @@ dotnet run --project WaterReport.Api.csproj
 
 เรียก `PUT /api/water-reports/{reportId}` เพื่อแก้รายงานที่มีอยู่ โดยส่ง `provinceId`, `categoryId`, `title`, `description`, `latitude`, `longitude` และ `status` ใน JSON body ค่า `status` ต้องเป็น `Pending`, `InProgress` หรือ `Resolved` เมื่อสำเร็จ API ตอบ HTTP 200 พร้อมข้อมูลแถวที่แก้; ถ้าไม่พบ `reportId` จะตอบ 404 ติดตั้ง procedure จาก `sql/store/WATERREPORT_U.sql` ก่อนลอง PUT
 
+เรียก `DELETE /api/water-reports/{reportId}` เพื่อลบรายงานตาม ID โดยไม่ต้องส่ง body เมื่อสำเร็จ API ตอบ HTTP 204; ถ้าไม่พบ ID จะตอบ 404 ติดตั้ง procedure จาก `sql/store/WATERREPORT_D_BYID.sql` ก่อนลอง DELETE
+
 ## โครงสร้าง API
 
 `WaterReportsController` รับ HTTP request และเรียก `IWaterReportService` จากนั้น `WaterReportService` เรียก `IWaterReportRepository` เพื่ออ่านข้อมูลผ่าน Dapper จาก `dbo.WATERREPORT_Q_ALL` ผลลัพธ์ถูก map เป็น `WaterReportQueryModel` ก่อนที่ service จะแปลงเป็น `WaterReportQueryResponseDto` สำหรับส่งกลับเป็น JSON
@@ -39,6 +41,8 @@ dotnet run --project WaterReport.Api.csproj
 สำหรับ POST, Controller รับ `WaterReportCreateRequestDto`; Service แปลงเป็น `WaterReportCreateModel`; Repository เรียก `dbo.WATERREPORT_I` และส่ง `ReportId` ที่สร้างกลับผ่าน `WaterReportCreateResponseDto`
 
 สำหรับ PUT, Controller รับ `WaterReportUpdateRequestDto`; Service แปลงเป็น `WaterReportUpdateModel`; Repository เรียก `dbo.WATERREPORT_U` แล้วส่งข้อมูลที่อัปเดตผ่าน `WaterReportUpdateResponseDto`
+
+สำหรับ DELETE, Controller รับ `reportId` จาก URL; Service ส่งต่อให้ Repository เรียก `dbo.WATERREPORT_D_BYID` โดยไม่มี Request DTO หรือ Response DTO
 
 ```bash
 dotnet build WaterReport.sln

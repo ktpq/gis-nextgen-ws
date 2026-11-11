@@ -62,4 +62,16 @@ public class WaterReportsController : ControllerBase
             return Problem(detail: exception.Message, statusCode: StatusCodes.Status400BadRequest);
         }
     }
+
+    [HttpDelete("{reportId:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteWaterReportByIdAsync(
+        [FromRoute, Range(1, int.MaxValue)] int reportId,
+        CancellationToken cancellationToken)
+    {
+        var deleted = await _service.DeleteWaterReportByIdAsync(reportId, cancellationToken);
+        return deleted ? NoContent() : NotFound();
+    }
 }

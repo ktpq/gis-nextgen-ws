@@ -13,4 +13,5 @@ public interface IWaterReportService
         int reportId,
         WaterReportUpdateRequestDto request,
         CancellationToken cancellationToken);
+    Task<bool> DeleteWaterReportByIdAsync(int reportId, CancellationToken cancellationToken);
 }

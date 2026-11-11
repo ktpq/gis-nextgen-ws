@@ -111,4 +111,24 @@ public class WaterReportRepository : IWaterReportRepository
             throw new ArgumentException("CategoryId was not found.", nameof(report.CategoryId), exception);
         }
     }
+
+    public async Task<bool> DeleteWaterReportByIdAsync(int reportId, CancellationToken cancellationToken)
+    {
+        await using var connection = new SqlConnection(_connectionString);
+        var command = new CommandDefinition(
+            "dbo.WATERREPORT_D_BYID",
+            new { PI_ReportId = reportId },
+            commandType: CommandType.StoredProcedure,
+            cancellationToken: cancellationToken);
+
+        try
+        {
+            await connection.ExecuteAsync(command);
+            return true;
+        }
+        catch (SqlException exception) when (exception.Number == 50007)
+        {
+            return false;
+        }
+    }
 }

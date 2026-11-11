@@ -91,4 +91,9 @@ public class WaterReportService : IWaterReportService
             UpdatedAt = updated.UpdatedAt
         };
     }
+
+    public Task<bool> DeleteWaterReportByIdAsync(int reportId, CancellationToken cancellationToken)
+    {
+        return _repository.DeleteWaterReportByIdAsync(reportId, cancellationToken);
+    }
 }

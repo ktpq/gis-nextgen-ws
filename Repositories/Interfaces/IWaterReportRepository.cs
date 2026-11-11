@@ -9,4 +9,5 @@ public interface IWaterReportRepository
     Task<WaterReportUpdateModel?> UpdateWaterReportAsync(
         WaterReportUpdateModel report,
         CancellationToken cancellationToken);
+    Task<bool> DeleteWaterReportByIdAsync(int reportId, CancellationToken cancellationToken);
 }
