@@ -39,6 +39,36 @@ public class WaterReportService : IWaterReportService
         }).ToList();
     }
 
+    public async Task<IReadOnlyList<WaterReportQueryResponseDto>> SearchWaterReportsAsync(
+        string? keyword,
+        int? provinceId,
+        int? categoryId,
+        string? status,
+        CancellationToken cancellationToken)
+    {
+        var reports = await _repository.SearchWaterReportsAsync(
+            keyword?.Trim(), provinceId, categoryId, status?.Trim(), cancellationToken);
+
+        return reports.Select(report => new WaterReportQueryResponseDto
+        {
+            ReportId = report.ReportId,
+            ProvinceId = report.ProvinceId,
+            CategoryId = report.CategoryId,
+            Title = report.Title,
+            Description = report.Description,
+            ProvinceCode = report.ProvinceCode,
+            ProvinceName = report.ProvinceName,
+            Region = report.Region,
+            CategoryName = report.CategoryName,
+            Latitude = report.Latitude,
+            Longitude = report.Longitude,
+            WaterLevelCentimeters = report.WaterLevelCentimeters,
+            Status = report.Status,
+            CreatedAt = report.CreatedAt,
+            UpdatedAt = report.UpdatedAt
+        }).ToList();
+    }
+
     public async Task<WaterReportCreateResponseDto> CreateWaterReportAsync(
         WaterReportCreateRequestDto request,
         CancellationToken cancellationToken)

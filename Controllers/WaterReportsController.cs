@@ -25,6 +25,20 @@ public class WaterReportsController : ControllerBase
         return Ok(reports);
     }
 
+    [HttpGet("search")]
+    [ProducesResponseType(typeof(IReadOnlyList<WaterReportQueryResponseDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<WaterReportQueryResponseDto>>> SearchWaterReportsAsync(
+        [FromQuery] string? keyword,
+        [FromQuery, Range(1, int.MaxValue)] int? provinceId,
+        [FromQuery, Range(1, int.MaxValue)] int? categoryId,
+        [FromQuery] string? status,
+        CancellationToken cancellationToken)
+    {
+        var reports = await _service.SearchWaterReportsAsync(
+            keyword, provinceId, categoryId, status, cancellationToken);
+        return Ok(reports);
+    }
+
     [HttpPost]
     [ProducesResponseType(typeof(WaterReportCreateResponseDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

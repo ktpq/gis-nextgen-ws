@@ -6,6 +6,12 @@ namespace WaterReport.Api.Services.Interfaces;
 public interface IWaterReportService
 {
     Task<IReadOnlyList<WaterReportQueryResponseDto>> GetAllWaterReportsAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<WaterReportQueryResponseDto>> SearchWaterReportsAsync(
+        string? keyword,
+        int? provinceId,
+        int? categoryId,
+        string? status,
+        CancellationToken cancellationToken);
     Task<WaterReportCreateResponseDto> CreateWaterReportAsync(
         WaterReportCreateRequestDto request,
         CancellationToken cancellationToken);

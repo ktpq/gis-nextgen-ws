@@ -28,6 +28,30 @@ public class WaterReportRepository : IWaterReportRepository
         return reports.AsList();
     }
 
+    public async Task<IReadOnlyList<WaterReportQueryModel>> SearchWaterReportsAsync(
+        string? keyword,
+        int? provinceId,
+        int? categoryId,
+        string? status,
+        CancellationToken cancellationToken)
+    {
+        await using var connection = new SqlConnection(_connectionString);
+        var command = new CommandDefinition(
+            "dbo.WATERREPORT_Q_SEARCH",
+            new
+            {
+                PI_KEYWORD = keyword,
+                PI_ProvinceId = provinceId,
+                PI_CategoryId = categoryId,
+                PI_Status = status
+            },
+            commandType: CommandType.StoredProcedure,
+            cancellationToken: cancellationToken);
+
+        var reports = await connection.QueryAsync<WaterReportQueryModel>(command);
+        return reports.AsList();
+    }
+
     public async Task<int> CreateWaterReportAsync(WaterReportCreateModel report, CancellationToken cancellationToken)
     {
         await using var connection = new SqlConnection(_connectionString);
