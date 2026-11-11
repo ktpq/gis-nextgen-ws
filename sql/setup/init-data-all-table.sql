@@ -21,7 +21,7 @@ GO
 -- Use lookup values rather than assuming identity IDs.
 INSERT INTO dbo.WaterReports
     (ProvinceId, CategoryId, Title, Description,
-     Latitude, Longitude, Status)
+     Latitude, Longitude, WaterLevelCentimeters, Status)
 VALUES
 (
     (SELECT ProvinceId FROM dbo.Provinces
@@ -32,6 +32,7 @@ VALUES
     N'พบปัญหาน้ำท่วมขังบริเวณถนน',
     13.8160000,
     100.6080000,
+    35.00,
     'Pending'
 ),
 (
@@ -43,6 +44,7 @@ VALUES
     N'น้ำมีสีและกลิ่นผิดปกติ',
     13.3611000,
     100.9847000,
+    NULL,
     'InProgress'
 ),
 (
@@ -54,6 +56,7 @@ VALUES
     N'พบการรั่วไหลของท่อประปา',
     18.7883000,
     98.9853000,
+    NULL,
     'Resolved'
 );
 GO

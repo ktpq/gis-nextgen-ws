@@ -7,6 +7,7 @@ DECLARE @PI_Description nvarchar(max) = N'เจ้าหน้าที่ก�
 DECLARE @PI_Latitude decimal(10,7) = 13.8160000
 DECLARE @PI_Longitude decimal(10,7) = 100.6080000
 DECLARE @PI_Status varchar(20) = 'InProgress'
+DECLARE @PI_WaterLevelCentimeters decimal(10,2) = 50.00
 
 -- TODO: Set parameter values here.
 
@@ -19,4 +20,5 @@ EXECUTE @RC = [dbo].[WATERREPORT_U]
   ,@PI_Latitude
   ,@PI_Longitude
   ,@PI_Status
+  ,@PI_WaterLevelCentimeters
 GO

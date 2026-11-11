@@ -4,7 +4,8 @@ CREATE OR ALTER PROCEDURE dbo.WATERREPORT_I
     @PI_Title NVARCHAR(100),
     @PI_Description NVARCHAR(MAX) = NULL,
     @PI_Latitude DECIMAL(10,7),
-    @PI_Longitude DECIMAL(10,7)
+    @PI_Longitude DECIMAL(10,7),
+    @PI_WaterLevelCentimeters DECIMAL(10,2) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -38,7 +39,8 @@ BEGIN
         Title,
         Description,
         Latitude,
-        Longitude
+        Longitude,
+        WaterLevelCentimeters
     )
     VALUES (
         @PI_ProvinceId,
@@ -46,7 +48,8 @@ BEGIN
         @PI_Title,
         @PI_Description,
         @PI_Latitude,
-        @PI_Longitude
+        @PI_Longitude,
+        @PI_WaterLevelCentimeters
     );
 
     SELECT CAST(SCOPE_IDENTITY() AS INT) AS ReportId;

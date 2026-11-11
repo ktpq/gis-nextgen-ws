@@ -17,6 +17,7 @@ BEGIN
 
         wr.Latitude,
         wr.Longitude,
+        wr.WaterLevelCentimeters,
         wr.Status,
         wr.CreatedAt,
         wr.UpdatedAt

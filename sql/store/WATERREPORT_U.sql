@@ -7,7 +7,8 @@ CREATE OR ALTER PROCEDURE dbo.WATERREPORT_U
     @PI_Description NVARCHAR(MAX) = NULL,
     @PI_Latitude DECIMAL(10,7),
     @PI_Longitude DECIMAL(10,7),
-    @PI_Status VARCHAR(20)
+    @PI_Status VARCHAR(20),
+    @PI_WaterLevelCentimeters DECIMAL(10,2) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -46,6 +47,7 @@ BEGIN
         Description = @PI_Description,
         Latitude = @PI_Latitude,
         Longitude = @PI_Longitude,
+        WaterLevelCentimeters = COALESCE(@PI_WaterLevelCentimeters, WaterLevelCentimeters), -- Preserve when omitted
         Status = @PI_Status,
         UpdatedAt = SYSDATETIME()
     WHERE ReportId = @PI_ReportId;
