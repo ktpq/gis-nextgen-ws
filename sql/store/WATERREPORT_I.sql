@@ -5,7 +5,7 @@ CREATE OR ALTER PROCEDURE dbo.WATERREPORT_I
     @PI_Description NVARCHAR(MAX) = NULL,
     @PI_Latitude DECIMAL(10,7),
     @PI_Longitude DECIMAL(10,7),
-    @PI_WaterLevelCentimeters DECIMAL(10,2) = NULL
+    @PI_WaterLevelCentimeters DECIMAL(10,2)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -19,6 +19,9 @@ BEGIN
 
     IF @PI_Longitude IS NULL OR @PI_Longitude NOT BETWEEN -180 AND 180
         THROW 50003, 'Invalid longitude.', 1;
+
+    IF @PI_WaterLevelCentimeters IS NULL
+        THROW 50008, 'Water level is required.', 1;
 
     IF NOT EXISTS (
         SELECT 1 FROM dbo.Provinces

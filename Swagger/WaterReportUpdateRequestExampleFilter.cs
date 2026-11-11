@@ -31,6 +31,7 @@ public sealed class WaterReportUpdateRequestExampleFilter : IOperationFilter
                 ["description"] = new OpenApiString("อัปเดตสถานการณ์น้ำท่วม"),
                 ["latitude"] = new OpenApiDouble(13.7563),
                 ["longitude"] = new OpenApiDouble(100.5018),
+                ["waterLevelCentimeters"] = new OpenApiDouble(50.00),
                 ["status"] = new OpenApiString("InProgress")
             };
         }

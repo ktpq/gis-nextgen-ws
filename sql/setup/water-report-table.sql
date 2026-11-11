@@ -38,7 +38,7 @@ CREATE TABLE dbo.WaterReports (
 
     Latitude DECIMAL(10,7) NOT NULL,
     Longitude DECIMAL(10,7) NOT NULL,
-    WaterLevelCentimeters DECIMAL(10,2) NULL, -- NULL when no measurement is available
+    WaterLevelCentimeters DECIMAL(10,2) NOT NULL,
 
     Status VARCHAR(20) NOT NULL
         CONSTRAINT DF_WaterReports_Status

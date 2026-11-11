@@ -8,7 +8,7 @@ CREATE OR ALTER PROCEDURE dbo.WATERREPORT_U
     @PI_Latitude DECIMAL(10,7),
     @PI_Longitude DECIMAL(10,7),
     @PI_Status VARCHAR(20),
-    @PI_WaterLevelCentimeters DECIMAL(10,2) = NULL
+    @PI_WaterLevelCentimeters DECIMAL(10,2)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -22,6 +22,9 @@ BEGIN
 
     IF @PI_Longitude IS NULL OR @PI_Longitude NOT BETWEEN -180 AND 180
         THROW 50003, 'Invalid longitude.', 1;
+
+    IF @PI_WaterLevelCentimeters IS NULL
+        THROW 50008, 'Water level is required.', 1;
 
     IF @PI_Status IS NULL OR @PI_Status NOT IN ('Pending', 'InProgress', 'Resolved')
         THROW 50006, 'Invalid status.', 1;
@@ -47,7 +50,7 @@ BEGIN
         Description = @PI_Description,
         Latitude = @PI_Latitude,
         Longitude = @PI_Longitude,
-        WaterLevelCentimeters = COALESCE(@PI_WaterLevelCentimeters, WaterLevelCentimeters), -- Preserve when omitted
+        WaterLevelCentimeters = @PI_WaterLevelCentimeters,
         Status = @PI_Status,
         UpdatedAt = SYSDATETIME()
     WHERE ReportId = @PI_ReportId;

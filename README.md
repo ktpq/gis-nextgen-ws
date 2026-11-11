@@ -13,7 +13,7 @@ dotnet run --project WaterReport.Api.csproj
 
 เปิด `http://localhost:5050/swagger` แล้วเรียก `GET /api/Health/ping-db` เพื่อตรวจการเชื่อมต่อฐานข้อมูล หากต้องใช้ค่าการเชื่อมต่อเฉพาะเครื่อง ให้ตั้งค่า `ConnectionStrings__DefaultDb` ผ่าน environment variable หรือ .NET user secrets แทนการแก้ไขและ commit รหัสผ่าน
 
-เรียก `GET /api/water-reports` เพื่อดึงรายงานทั้งหมดผ่าน stored procedure `dbo.WATERREPORT_Q_ALL` ฐานข้อมูลต้องติดตั้ง procedure จาก `sql/store/WATERREPORT_Q_ALL.sql` ก่อน
+เรียก `GET /api/water-reports` เพื่อดึงรายงานทั้งหมดผ่าน stored procedure `dbo.WATERREPORT_Q_ALL` ผลลัพธ์มี `waterLevelCentimeters` เป็นตัวเลขเซนติเมตรเสมอ ฐานข้อมูลต้องติดตั้ง procedure จาก `sql/store/WATERREPORT_Q_ALL.sql` ก่อน
 
 เรียก `POST /api/water-reports` เพื่อเพิ่มรายงานใหม่ผ่าน `dbo.WATERREPORT_I` โดยส่ง JSON เช่น:
 
@@ -24,13 +24,14 @@ dotnet run --project WaterReport.Api.csproj
   "title": "น้ำท่วมถนน",
   "description": "มีน้ำท่วมขัง",
   "latitude": 13.7563,
-  "longitude": 100.5018
+  "longitude": 100.5018,
+  "waterLevelCentimeters": 35.00
 }
 ```
 
-เมื่อสำเร็จ API ตอบ HTTP 201 พร้อม `{"reportId": 123}` (`123` เป็นเพียงตัวอย่าง) ให้ติดตั้งหรืออัปเดต procedure ด้วย `sql/store/WATERREPORT_I.sql` ก่อนลอง POST เพราะ procedure ต้องคืน `ReportId` ของแถวที่สร้างและตรวจ Title, พิกัด, จังหวัด และหมวดหมู่ หากข้อมูลไม่ถูกต้อง API ตอบ HTTP 400 ส่วน `Status` และ `CreatedAt` ใช้ค่า default ในฐานข้อมูล
+เมื่อสำเร็จ API ตอบ HTTP 201 พร้อม `{"reportId": 123}` (`123` เป็นเพียงตัวอย่าง) ต้องส่ง `waterLevelCentimeters` โดยมีทศนิยมไม่เกินสองตำแหน่งและห้ามเป็น `null` ให้ติดตั้งหรืออัปเดต procedure ด้วย `sql/store/WATERREPORT_I.sql` ก่อนลอง POST เพราะ procedure ต้องคืน `ReportId` ของแถวที่สร้างและตรวจ Title, พิกัด, จังหวัด และหมวดหมู่ หากข้อมูลไม่ถูกต้อง API ตอบ HTTP 400 ส่วน `Status` และ `CreatedAt` ใช้ค่า default ในฐานข้อมูล
 
-เรียก `PUT /api/water-reports/{reportId}` เพื่อแก้รายงานที่มีอยู่ โดยส่ง `provinceId`, `categoryId`, `title`, `description`, `latitude`, `longitude` และ `status` ใน JSON body ค่า `status` ต้องเป็น `Pending`, `InProgress` หรือ `Resolved` เมื่อสำเร็จ API ตอบ HTTP 200 พร้อมข้อมูลแถวที่แก้; ถ้าไม่พบ `reportId` จะตอบ 404 ติดตั้ง procedure จาก `sql/store/WATERREPORT_U.sql` ก่อนลอง PUT
+เรียก `PUT /api/water-reports/{reportId}` เพื่อแก้รายงานที่มีอยู่ โดยส่ง `provinceId`, `categoryId`, `title`, `description`, `latitude`, `longitude`, `waterLevelCentimeters` และ `status` ใน JSON body ค่า `status` ต้องเป็น `Pending`, `InProgress` หรือ `Resolved` ส่วน `waterLevelCentimeters` ต้องเป็นตัวเลขที่มีทศนิยมไม่เกินสองตำแหน่งและห้ามเป็น `null` เมื่อสำเร็จ API ตอบ HTTP 200 พร้อมข้อมูลแถวที่แก้; ถ้าไม่พบ `reportId` จะตอบ 404 ติดตั้ง procedure จาก `sql/store/WATERREPORT_U.sql` ก่อนลอง PUT
 
 เรียก `DELETE /api/water-reports/{reportId}` เพื่อลบรายงานตาม ID โดยไม่ต้องส่ง body เมื่อสำเร็จ API ตอบ HTTP 204; ถ้าไม่พบ ID จะตอบ 404 ติดตั้ง procedure จาก `sql/store/WATERREPORT_D_BYID.sql` ก่อนลอง DELETE
 

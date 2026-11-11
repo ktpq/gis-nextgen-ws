@@ -30,6 +30,7 @@ public class WaterReportService : IWaterReportService
             CategoryName = report.CategoryName,
             Latitude = report.Latitude,
             Longitude = report.Longitude,
+            WaterLevelCentimeters = report.WaterLevelCentimeters,
             Status = report.Status,
             CreatedAt = report.CreatedAt,
             UpdatedAt = report.UpdatedAt
@@ -47,7 +48,9 @@ public class WaterReportService : IWaterReportService
             Title = request.Title.Trim(),
             Description = request.Description,
             Latitude = request.Latitude ?? throw new ArgumentException("Latitude is required.", nameof(request)),
-            Longitude = request.Longitude ?? throw new ArgumentException("Longitude is required.", nameof(request))
+            Longitude = request.Longitude ?? throw new ArgumentException("Longitude is required.", nameof(request)),
+            WaterLevelCentimeters = request.WaterLevelCentimeters
+                ?? throw new ArgumentException("Water level is required.", nameof(request))
         };
 
         var reportId = await _repository.CreateWaterReportAsync(report, cancellationToken);
@@ -68,6 +71,8 @@ public class WaterReportService : IWaterReportService
             Description = request.Description,
             Latitude = request.Latitude ?? throw new ArgumentException("Latitude is required.", nameof(request)),
             Longitude = request.Longitude ?? throw new ArgumentException("Longitude is required.", nameof(request)),
+            WaterLevelCentimeters = request.WaterLevelCentimeters
+                ?? throw new ArgumentException("Water level is required.", nameof(request)),
             Status = request.Status
         };
 
@@ -86,6 +91,7 @@ public class WaterReportService : IWaterReportService
             Description = updated.Description,
             Latitude = updated.Latitude,
             Longitude = updated.Longitude,
+            WaterLevelCentimeters = updated.WaterLevelCentimeters,
             Status = updated.Status,
             CreatedAt = updated.CreatedAt,
             UpdatedAt = updated.UpdatedAt

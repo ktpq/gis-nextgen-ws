@@ -25,6 +25,10 @@ public sealed class WaterReportUpdateRequestDto : IValidatableObject
     public decimal? Longitude { get; init; }
 
     [Required]
+    [Range(typeof(decimal), "-99999999.99", "99999999.99")]
+    public decimal? WaterLevelCentimeters { get; init; }
+
+    [Required]
     [RegularExpression("^(Pending|InProgress|Resolved)$")]
     public string Status { get; init; } = string.Empty;
 
@@ -35,6 +39,13 @@ public sealed class WaterReportUpdateRequestDto : IValidatableObject
             yield return new ValidationResult(
                 "Title must contain non-whitespace characters.",
                 [nameof(Title)]);
+        }
+
+        if (WaterLevelCentimeters is decimal waterLevel && decimal.Round(waterLevel, 2) != waterLevel)
+        {
+            yield return new ValidationResult(
+                "Water level must have at most two decimal places.",
+                [nameof(WaterLevelCentimeters)]);
         }
     }
 }

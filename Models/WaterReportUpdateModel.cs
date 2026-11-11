@@ -9,6 +9,7 @@ public sealed class WaterReportUpdateModel
     public string? Description { get; set; }
     public decimal Latitude { get; set; }
     public decimal Longitude { get; set; }
+    public decimal WaterLevelCentimeters { get; set; }
     public string Status { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }

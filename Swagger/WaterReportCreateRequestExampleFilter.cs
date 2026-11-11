@@ -30,7 +30,8 @@ public sealed class WaterReportCreateRequestExampleFilter : IOperationFilter
                 ["title"] = new OpenApiString("น้ำท่วมถนน"),
                 ["description"] = new OpenApiString("มีน้ำท่วมขัง"),
                 ["latitude"] = new OpenApiDouble(13.7563),
-                ["longitude"] = new OpenApiDouble(100.5018)
+                ["longitude"] = new OpenApiDouble(100.5018),
+                ["waterLevelCentimeters"] = new OpenApiDouble(35.00)
             };
         }
     }

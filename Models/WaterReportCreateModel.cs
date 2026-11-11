@@ -8,4 +8,5 @@ public sealed class WaterReportCreateModel
     public string? Description { get; init; }
     public decimal Latitude { get; init; }
     public decimal Longitude { get; init; }
+    public decimal WaterLevelCentimeters { get; init; }
 }

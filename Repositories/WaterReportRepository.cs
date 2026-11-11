@@ -38,7 +38,8 @@ public class WaterReportRepository : IWaterReportRepository
             PI_Title = report.Title,
             PI_Description = report.Description,
             PI_Latitude = report.Latitude,
-            PI_Longitude = report.Longitude
+            PI_Longitude = report.Longitude,
+            PI_WaterLevelCentimeters = report.WaterLevelCentimeters
         };
         var command = new CommandDefinition(
             "dbo.WATERREPORT_I",
@@ -70,6 +71,10 @@ public class WaterReportRepository : IWaterReportRepository
         {
             throw new ArgumentException("CategoryId was not found.", nameof(report.CategoryId), exception);
         }
+        catch (SqlException exception) when (exception.Number == 50008)
+        {
+            throw new ArgumentException("Water level is required.", nameof(report.WaterLevelCentimeters), exception);
+        }
     }
 
     public async Task<WaterReportUpdateModel?> UpdateWaterReportAsync(
@@ -86,7 +91,8 @@ public class WaterReportRepository : IWaterReportRepository
             PI_Description = report.Description,
             PI_Latitude = report.Latitude,
             PI_Longitude = report.Longitude,
-            PI_Status = report.Status
+            PI_Status = report.Status,
+            PI_WaterLevelCentimeters = report.WaterLevelCentimeters
         };
         var command = new CommandDefinition(
             "dbo.WATERREPORT_U",
@@ -109,6 +115,10 @@ public class WaterReportRepository : IWaterReportRepository
         catch (SqlException exception) when (exception.Number == 50005)
         {
             throw new ArgumentException("CategoryId was not found.", nameof(report.CategoryId), exception);
+        }
+        catch (SqlException exception) when (exception.Number == 50008)
+        {
+            throw new ArgumentException("Water level is required.", nameof(report.WaterLevelCentimeters), exception);
         }
     }
 

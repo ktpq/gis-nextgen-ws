@@ -11,6 +11,7 @@ public sealed class WaterReportQueryResponseDto
     public string CategoryName { get; set; } = string.Empty;
     public decimal Latitude { get; set; }
     public decimal Longitude { get; set; }
+    public decimal WaterLevelCentimeters { get; set; }
     public string Status { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
