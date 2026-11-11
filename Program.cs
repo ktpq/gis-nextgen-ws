@@ -125,6 +125,8 @@ builder.Services.AddTransient<IJwtTokenService, JwtTokenService>();
 builder.Services.AddTransient<IStorageService, MinioStorageService>();
 builder.Services.AddTransient<IRequestService, RequestService>();
 builder.Services.AddTransient<IRequestRepository, RequestRepository>();
+builder.Services.AddTransient<IUserService, UserService>();
+builder.Services.AddTransient<IUserRepository, UserRepository>();
 
 var app = builder.Build();
 
