@@ -59,6 +59,62 @@ public class RequestService : IRequestService
         }
     }
 
+    public async Task<RequestListResponse> ListAsync(int userId, string role, ListRequestParameter param)
+    {
+        // ยอดรวมมาทาง output param แยกจากแถว จึงถูกต้องเสมอแม้หน้าที่ขอจะไม่มีแถวเหลือ
+        var (rows, totalCount) = await _repo.ListAsync(userId, role, param);
+
+        return new RequestListResponse
+        {
+            Page = param.Page,
+            PageSize = param.PageSize,
+            TotalCount = totalCount,
+            TotalPages = totalCount == 0 ? 0 : (int)Math.Ceiling(totalCount / (double)param.PageSize),
+            Items = [.. rows.Select(MapToListItem)]
+        };
+    }
+
+    private RequestListItemResponse MapToListItem(RequestListModel row)
+    {
+        return new RequestListItemResponse
+        {
+            Id = row.Id,
+            Code = row.Code,
+            UserId = row.UserId,
+            ReporterName = row.ReporterName,
+            TechnicianId = row.TechnicianId,
+            TechnicianName = row.TechnicianName,
+            Title = row.Title,
+            Description = row.Description,
+            Latitude = row.Latitude,
+            Longitude = row.Longitude,
+            Status = row.Status,
+            DisplayStatus = row.DisplayStatus,
+            Priority = row.Priority,
+
+            // DB เก็บเป็น UTC แต่ค่าที่อ่านกลับมามี Kind = Unspecified
+            // ถ้าไม่ SpecifyKind JSON จะไม่มี Z ต่อท้าย แล้ว JavaScript จะตีความเป็นเวลาท้องถิ่น
+            // ทำให้เวลาเพี้ยนไป 7 ชั่วโมง
+            CreatedAt = DateTime.SpecifyKind(row.CreatedAt, DateTimeKind.Utc),
+            CompletedAt = ToUtc(row.CompletedAt),
+            ApprovedAt = ToUtc(row.ApprovedAt),
+            StartedAt = ToUtc(row.StartedAt),
+
+            ImageCount = row.ImageCount,
+
+            // DB เก็บแค่ object key ส่วน URL เต็มประกอบตอนตอบกลับ
+            // เพราะ host/port/bucket เปลี่ยนได้ แต่ key ไม่เปลี่ยน
+            ThumbnailUrl = string.IsNullOrEmpty(row.ThumbnailObjectKey)
+                ? null
+                : _storage.BuildPublicUrl(row.ThumbnailObjectKey)
+        };
+    }
+
+    private static DateTime? ToUtc(DateTime? value)
+    {
+        return value.HasValue ? DateTime.SpecifyKind(value.Value, DateTimeKind.Utc) : null;
+    }
+
     private static List<(IFormFile File, string ContentType)> ValidateImages(List<IFormFile> images)
     {
         if (images.Count > MaxImages)

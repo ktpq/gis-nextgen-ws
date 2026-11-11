@@ -18,6 +18,42 @@ public class RequestController : ControllerBase
         _requestService = requestService;
     }
 
+    // [Authorize] ที่ระดับ class รับประกันว่ามี token ที่ใช้ได้แล้ว
+    // แต่ยังเช็คซ้ำเผื่อ claim หายหรือเสียรูป ซึ่งแปลว่า token นั้นใช้ไม่ได้จริง
+    private bool TryGetUserId(out int userId)
+    {
+        return int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
+    }
+
+    // GET api/request
+    //
+    // endpoint เดียวใช้ได้ทั้ง 3 role โดยตัดสินขอบเขตจาก role ใน token
+    //   User       -> เห็นเฉพาะคำร้องที่ตัวเองแจ้ง
+    //   Technician -> เห็นเฉพาะงานที่ตัวเองรับ
+    //   Admin      -> เห็นทั้งหมด
+    //
+    // ไม่มีพารามิเตอร์ userId หรือ role ให้ client ส่งมาเลย ทั้งสองค่าอ่านจาก claim เท่านั้น
+    [HttpGet]
+    public async Task<ActionResult<RequestListResponse>> List([FromQuery] ListRequestParameter param)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthorized(new { status = "Failed", message = "ไม่สามารถระบุตัวตนผู้ใช้ได้" });
+        }
+
+        var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+        try
+        {
+            return Ok(await _requestService.ListAsync(userId, role, param));
+        }
+        catch (InvalidOperationException ex)
+        {
+            // รวมถึงกรณี role ไม่อยู่ใน 3 ค่าที่ SP รู้จัก ซึ่ง SP ปฏิเสธมาเป็น PO_STATUS = 0
+            return BadRequest(new { status = "Failed", message = ex.Message });
+        }
+    }
+
     // POST api/request
     //
     // รับเป็น multipart/form-data เพราะมีไฟล์รูปแนบมาด้วย
@@ -33,11 +69,8 @@ public class RequestController : ControllerBase
     {
         // ไม่รับ user_id จาก body เด็ดขาด อ่านจาก claim ใน token เท่านั้น
         // ไม่งั้นใครก็แจ้งเรื่องในนามคนอื่นได้
-        var rawUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        if (!int.TryParse(rawUserId, out var userId))
+        if (!TryGetUserId(out var userId))
         {
-            // [Authorize] ผ่านมาแล้วแต่ claim หายหรือเสียรูป แปลว่า token ใช้ไม่ได้จริง
             return Unauthorized(new { status = "Failed", message = "ไม่สามารถระบุตัวตนผู้ใช้ได้" });
         }
 

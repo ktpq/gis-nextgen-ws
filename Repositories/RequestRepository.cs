@@ -56,4 +56,39 @@ public class RequestRepository : IRequestRepository
             return result.FirstOrDefault();
         }
     }
+
+    public async Task<(List<RequestListModel> Rows, int TotalCount)> ListAsync(int userId, string role, ListRequestParameter param)
+    {
+        using (SqlConnection conn = new(_conStr))
+        {
+            var spParam = new DynamicParameters();
+            spParam.Add("PI_USER_ID", userId, DbType.Int32, ParameterDirection.Input);
+            spParam.Add("PI_ROLE", role, DbType.String, ParameterDirection.Input, size: 20);
+            spParam.Add("PI_STATUSES", param.Status, DbType.String, ParameterDirection.Input, size: 200);
+            spParam.Add("PI_PRIORITY", param.Priority, DbType.String, ParameterDirection.Input, size: 20);
+
+            // DbType.Date (ไม่ใช่ DateTime) เพราะพารามิเตอร์ฝั่ง SP เป็นชนิด date
+            // DateOnly แปลงเป็น DateTime ที่เวลา 00:00 ก่อนส่ง เพราะ Dapper รุ่นนี้ยังไม่รู้จัก DateOnly
+            spParam.Add("PI_FROM", param.From?.ToDateTime(TimeOnly.MinValue), DbType.Date, ParameterDirection.Input);
+            spParam.Add("PI_TO", param.To?.ToDateTime(TimeOnly.MinValue), DbType.Date, ParameterDirection.Input);
+
+            spParam.Add("PI_PAGE", param.Page, DbType.Int32, ParameterDirection.Input);
+            spParam.Add("PI_PAGE_SIZE", param.PageSize, DbType.Int32, ParameterDirection.Input);
+
+            spParam.Add("PO_TOTAL_COUNT", dbType: DbType.Int32, direction: ParameterDirection.Output);
+            spParam.Add("PO_STATUS", dbType: DbType.Int32, direction: ParameterDirection.Output);
+            spParam.Add("PO_STATUS_MSG", dbType: DbType.String, direction: ParameterDirection.Output, size: 4000);
+            spParam.Add("PO_ERROR_DETAIL", dbType: DbType.String, direction: ParameterDirection.Output, size: 4000);
+
+            var result = await conn.QueryAsync<RequestListModel>("REQUESTS_Q", spParam, commandType: CommandType.StoredProcedure);
+
+            var status = spParam.Get<int>("PO_STATUS");
+            if (status != 1)
+            {
+                throw new InvalidOperationException(spParam.Get<string>("PO_STATUS_MSG"));
+            }
+
+            return ([.. result], spParam.Get<int>("PO_TOTAL_COUNT"));
+        }
+    }
 }
