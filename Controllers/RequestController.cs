@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using RoadReport.Api.Constants;
 using RoadReport.Api.DTOs;
 using RoadReport.Api.Services;
 
@@ -54,6 +55,33 @@ public class RequestController : ControllerBase
         }
     }
 
+    // GET api/request/queue
+    //
+    // คิวงานที่แอดมินอนุมัติแล้วแต่ยังไม่มีช่างคนไหนกดรับ
+    // ล็อกเป็นช่างเท่านั้นสองชั้น: ที่นี่ และใน SP อีกรอบ
+    //
+    // route "queue" ไม่ชนกับ {id:int} เพราะ constraint :int ไม่ match คำที่ไม่ใช่ตัวเลข
+    [HttpGet("queue")]
+    [Authorize(Roles = UserRoles.Technician)]
+    public async Task<ActionResult<RequestListResponse>> Queue([FromQuery] QueueRequestParameter param)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthorized(new { status = "Failed", message = "ไม่สามารถระบุตัวตนผู้ใช้ได้" });
+        }
+
+        var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+        try
+        {
+            return Ok(await _requestService.ListQueueAsync(userId, role, param));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { status = "Failed", message = ex.Message });
+        }
+    }
+
     // GET api/request/{id}
     //
     // {id:int} เป็น route constraint ทำให้ /api/request/abc ตกไปตั้งแต่ชั้น routing
@@ -86,6 +114,100 @@ public class RequestController : ControllerBase
         {
             return BadRequest(new { status = "Failed", message = ex.Message });
         }
+    }
+
+    // POST api/request/{id}/accept
+    //
+    // ช่างกดรับงานจากคิว ไม่มี body
+    // การกันสองคนแย่งงานใบเดียวกันอยู่ใน SP (UPDATE ... WHERE technician_id IS NULL)
+    [HttpPost("{id:int}/accept")]
+    [Authorize(Roles = UserRoles.Technician)]
+    public async Task<ActionResult<RequestDetailResponse>> Accept(int id)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthorized(new { status = "Failed", message = "ไม่สามารถระบุตัวตนผู้ใช้ได้" });
+        }
+
+        var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+        var (code, message, detail) = await _requestService.AcceptAsync(id, userId, role);
+
+        return MapActionResult(code, message, detail);
+    }
+
+    // POST api/request/{id}/start
+    //
+    // ช่างกดเริ่มงาน — สถานะใน requests ไม่เปลี่ยน (เป็น InProgress อยู่แล้ว)
+    // แต่จะมีแถวใหม่ใน status_history ซึ่งทำให้ displayStatus ขยับจาก accepted เป็น inProgress
+    [HttpPost("{id:int}/start")]
+    [Authorize(Roles = UserRoles.Technician)]
+    public async Task<ActionResult<RequestDetailResponse>> Start(int id, [FromBody] StartRequestParameter? param)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthorized(new { status = "Failed", message = "ไม่สามารถระบุตัวตนผู้ใช้ได้" });
+        }
+
+        var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+        var (code, message, detail) = await _requestService.StartAsync(id, userId, role, param ?? new StartRequestParameter());
+
+        return MapActionResult(code, message, detail);
+    }
+
+    // POST api/request/{id}/complete
+    //
+    // ช่างปิดงาน ต้องแนบรูปหลังซ่อมอย่างน้อย 1 ใบ
+    // ลำดับเหมือนตอนสร้างคำร้อง: ตรวจไฟล์ -> อัปขึ้น MinIO -> เขียน DB -> ถ้าพังให้ลบไฟล์ทิ้ง
+    [HttpPost("{id:int}/complete")]
+    [Authorize(Roles = UserRoles.Technician)]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(32 * 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 32 * 1024 * 1024)]
+    public async Task<ActionResult<RequestDetailResponse>> Complete(
+        int id,
+        [FromForm] CompleteRequestParameter param,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthorized(new { status = "Failed", message = "ไม่สามารถระบุตัวตนผู้ใช้ได้" });
+        }
+
+        var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+        try
+        {
+            var (code, message, detail) = await _requestService.CompleteAsync(id, userId, role, param, cancellationToken);
+            return MapActionResult(code, message, detail);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // ข้อความจากการตรวจไฟล์ เช่น ไม่ได้แนบรูป หรือไฟล์ไม่ใช่รูปภาพ
+            return BadRequest(new { status = "Failed", message = ex.Message });
+        }
+    }
+
+    // แปลงรหัสผลจาก SP เป็น HTTP status
+    //
+    // แยก 404 กับ 409 ออกจากกันเพราะความหมายต่างกันชัดเจน:
+    //   404 = ไม่มีงานใบนี้ หรือมีแต่ไม่ใช่ของคุณ
+    //   409 = เป็นงานของคุณจริง แต่สถานะตอนนี้ยังทำแบบนั้นไม่ได้
+    // ฝั่งหน้าจอจะได้เลือกได้ว่าจะพากลับหน้ารายการ หรือแค่รีเฟรชแล้วบอกว่าสถานะเปลี่ยนไปแล้ว
+    private ActionResult<RequestDetailResponse> MapActionResult(string code, string? message, RequestDetailResponse? detail)
+    {
+        if (code == ActionResultCodes.Ok && detail is not null)
+        {
+            return Ok(detail);
+        }
+
+        var body = new { status = "Failed", message = message ?? "ไม่สามารถดำเนินการได้" };
+
+        return code switch
+        {
+            ActionResultCodes.NotFound => NotFound(body),
+            ActionResultCodes.Conflict => Conflict(body),
+            _ => BadRequest(body)
+        };
     }
 
     // POST api/request

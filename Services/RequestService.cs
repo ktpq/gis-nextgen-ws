@@ -1,3 +1,4 @@
+using RoadReport.Api.Constants;
 using RoadReport.Api.DTOs;
 using RoadReport.Api.Models;
 using RoadReport.Api.Repositories;
@@ -74,6 +75,87 @@ public class RequestService : IRequestService
         };
     }
 
+    public async Task<(string ResultCode, string? Message, RequestDetailResponse? Detail)> AcceptAsync(int requestId, int userId, string role)
+    {
+        var (code, message) = await _repo.AcceptAsync(requestId, userId);
+        return await WithFreshDetailAsync(code, message, requestId, userId, role);
+    }
+
+    public async Task<(string ResultCode, string? Message, RequestDetailResponse? Detail)> StartAsync(int requestId, int userId, string role, StartRequestParameter param)
+    {
+        var (code, message) = await _repo.StartAsync(requestId, userId, param.Comment);
+        return await WithFreshDetailAsync(code, message, requestId, userId, role);
+    }
+
+    public async Task<(string ResultCode, string? Message, RequestDetailResponse? Detail)> CompleteAsync(
+        int requestId, int userId, string role, CompleteRequestParameter param, CancellationToken cancellationToken = default)
+    {
+        var images = param.Images ?? [];
+
+        // รูปหลังซ่อมบังคับอย่างน้อย 1 ใบ เป็นหลักฐานว่าซ่อมจริง
+        // เช็คที่นี่ก่อนเพื่อให้ได้ข้อความที่ชัด แทนที่จะปล่อยไปให้ SP ปฏิเสธ
+        if (images.Count == 0)
+        {
+            throw new InvalidOperationException("ต้องแนบรูปหลังซ่อมอย่างน้อย 1 รูป");
+        }
+
+        // ใช้ตัวตรวจไฟล์ชุดเดียวกับตอนสร้างคำร้อง (ตรวจ magic bytes ไม่เชื่อ ContentType)
+        var validated = ValidateImages(images);
+
+        var uploadedKeys = new List<string>();
+
+        try
+        {
+            foreach (var (file, contentType) in validated)
+            {
+                uploadedKeys.Add(await _storage.UploadAsync(file, contentType, cancellationToken));
+            }
+
+            var (code, message) = await _repo.CompleteAsync(requestId, userId, param.Summary, uploadedKeys);
+
+            // SP ปฏิเสธ = รูปที่อัปไปแล้วไม่มีแถวใน DB อ้างถึง เป็นขยะล้วน ต้องเก็บกวาด
+            if (code != ActionResultCodes.Ok)
+            {
+                await CleanupAsync(uploadedKeys);
+                return (code, message, null);
+            }
+
+            return (code, message, await GetByIdAsync(requestId, userId, role));
+        }
+        catch
+        {
+            await CleanupAsync(uploadedKeys);
+            throw;
+        }
+    }
+
+    // ทุก action ที่สำเร็จจะคืนสถานะล่าสุดของงานกลับไปด้วย
+    // หน้าจอจะได้ไทม์ไลน์และสถานะใหม่ทันทีโดยไม่ต้องยิงซ้ำ และได้ใช้ GetByIdAsync เดิมซ้ำฟรี ๆ
+    private async Task<(string ResultCode, string? Message, RequestDetailResponse? Detail)> WithFreshDetailAsync(
+        string code, string? message, int requestId, int userId, string role)
+    {
+        if (code != ActionResultCodes.Ok)
+        {
+            return (code, message, null);
+        }
+
+        return (code, message, await GetByIdAsync(requestId, userId, role));
+    }
+
+    public async Task<RequestListResponse> ListQueueAsync(int userId, string role, QueueRequestParameter param)
+    {
+        var (rows, totalCount) = await _repo.ListQueueAsync(userId, role, param);
+
+        return new RequestListResponse
+        {
+            Page = param.Page,
+            PageSize = param.PageSize,
+            TotalCount = totalCount,
+            TotalPages = totalCount == 0 ? 0 : (int)Math.Ceiling(totalCount / (double)param.PageSize),
+            Items = [.. rows.Select(MapToListItem)]
+        };
+    }
+
     public async Task<RequestDetailResponse?> GetByIdAsync(int requestId, int userId, string role)
     {
         var (detail, images, history) = await _repo.GetByIdAsync(requestId, userId, role);
@@ -104,6 +186,7 @@ public class RequestService : IRequestService
 
             CreatedAt = DateTime.SpecifyKind(detail.CreatedAt, DateTimeKind.Utc),
             CompletedAt = ToUtc(detail.CompletedAt),
+            AcceptedAt = ToUtc(detail.AcceptedAt),
             ApprovedAt = ToUtc(detail.ApprovedAt),
             StartedAt = ToUtc(detail.StartedAt),
 
@@ -152,6 +235,7 @@ public class RequestService : IRequestService
             // ทำให้เวลาเพี้ยนไป 7 ชั่วโมง
             CreatedAt = DateTime.SpecifyKind(row.CreatedAt, DateTimeKind.Utc),
             CompletedAt = ToUtc(row.CompletedAt),
+            AcceptedAt = ToUtc(row.AcceptedAt),
             ApprovedAt = ToUtc(row.ApprovedAt),
             StartedAt = ToUtc(row.StartedAt),
 

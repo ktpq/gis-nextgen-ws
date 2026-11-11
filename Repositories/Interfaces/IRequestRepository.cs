@@ -18,4 +18,15 @@ public interface IRequestRepository
     // Images/History จะว่างด้วยเสมอเมื่อ Detail เป็น null
     Task<(RequestDetailModel? Detail, List<RequestImageModel> Images, List<StatusHistoryModel> History)>
         GetByIdAsync(int requestId, int userId, string role);
+
+    // คิวงานที่รอช่างรับ — SP ปฏิเสธ role ที่ไม่ใช่ Technician เอง
+    Task<(List<RequestListModel> Rows, int TotalCount)> ListQueueAsync(int userId, string role, QueueRequestParameter param);
+
+    // action ทั้งสามคืน (รหัสผล, ข้อความสำหรับผู้ใช้) ให้ชั้นบนแปลงเป็น HTTP status
+    Task<(string ResultCode, string? Message)> AcceptAsync(int requestId, int userId);
+
+    Task<(string ResultCode, string? Message)> StartAsync(int requestId, int userId, string? comment);
+
+    // objectKeys คือ key ของรูปหลังซ่อมที่อัปขึ้น MinIO สำเร็จแล้ว (ต้องมีอย่างน้อย 1 ใบ)
+    Task<(string ResultCode, string? Message)> CompleteAsync(int requestId, int userId, string? summary, IReadOnlyList<string> objectKeys);
 }

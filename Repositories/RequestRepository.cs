@@ -125,4 +125,93 @@ public class RequestRepository : IRequestRepository
             return (detail, images, history);
         }
     }
+
+    public async Task<(List<RequestListModel> Rows, int TotalCount)> ListQueueAsync(int userId, string role, QueueRequestParameter param)
+    {
+        using (SqlConnection conn = new(_conStr))
+        {
+            var spParam = new DynamicParameters();
+            spParam.Add("PI_USER_ID", userId, DbType.Int32, ParameterDirection.Input);
+            spParam.Add("PI_ROLE", role, DbType.String, ParameterDirection.Input, size: 20);
+            spParam.Add("PI_PAGE", param.Page, DbType.Int32, ParameterDirection.Input);
+            spParam.Add("PI_PAGE_SIZE", param.PageSize, DbType.Int32, ParameterDirection.Input);
+
+            spParam.Add("PO_TOTAL_COUNT", dbType: DbType.Int32, direction: ParameterDirection.Output);
+            spParam.Add("PO_STATUS", dbType: DbType.Int32, direction: ParameterDirection.Output);
+            spParam.Add("PO_STATUS_MSG", dbType: DbType.String, direction: ParameterDirection.Output, size: 4000);
+            spParam.Add("PO_ERROR_DETAIL", dbType: DbType.String, direction: ParameterDirection.Output, size: 4000);
+
+            var result = await conn.QueryAsync<RequestListModel>("REQUESTS_QUEUE_Q", spParam, commandType: CommandType.StoredProcedure);
+
+            var status = spParam.Get<int>("PO_STATUS");
+            if (status != 1)
+            {
+                throw new InvalidOperationException(spParam.Get<string>("PO_STATUS_MSG"));
+            }
+
+            return ([.. result], spParam.Get<int>("PO_TOTAL_COUNT"));
+        }
+    }
+
+    public async Task<(string ResultCode, string? Message)> AcceptAsync(int requestId, int userId)
+    {
+        var spParam = BuildActionParams(requestId, userId);
+
+        using (SqlConnection conn = new(_conStr))
+        {
+            await conn.ExecuteAsync("REQUESTS_ACCEPT_U", spParam, commandType: CommandType.StoredProcedure);
+            return ReadActionResult(spParam);
+        }
+    }
+
+    public async Task<(string ResultCode, string? Message)> StartAsync(int requestId, int userId, string? comment)
+    {
+        var spParam = BuildActionParams(requestId, userId);
+        spParam.Add("PI_COMMENT", comment, DbType.String, ParameterDirection.Input, size: -1);
+
+        using (SqlConnection conn = new(_conStr))
+        {
+            await conn.ExecuteAsync("REQUESTS_START_U", spParam, commandType: CommandType.StoredProcedure);
+            return ReadActionResult(spParam);
+        }
+    }
+
+    public async Task<(string ResultCode, string? Message)> CompleteAsync(int requestId, int userId, string? summary, IReadOnlyList<string> objectKeys)
+    {
+        var spParam = BuildActionParams(requestId, userId);
+        spParam.Add("PI_SUMMARY", summary, DbType.String, ParameterDirection.Input, size: -1);
+
+        // ส่งรูปเป็น JSON array ของ string แล้ว SP แตกเป็นแถวด้วย OPENJSON เหมือน REQUESTS_I
+        spParam.Add("PI_IMAGE_KEYS", JsonSerializer.Serialize(objectKeys), DbType.String, ParameterDirection.Input, size: -1);
+
+        using (SqlConnection conn = new(_conStr))
+        {
+            await conn.ExecuteAsync("REQUESTS_COMPLETE_U", spParam, commandType: CommandType.StoredProcedure);
+            return ReadActionResult(spParam);
+        }
+    }
+
+    // SP ฝั่ง action ใช้พารามิเตอร์ชุดเดียวกันหมด เลยรวมไว้ที่เดียว
+    private static DynamicParameters BuildActionParams(int requestId, int userId)
+    {
+        var spParam = new DynamicParameters();
+        spParam.Add("PI_REQUEST_ID", requestId, DbType.Int32, ParameterDirection.Input);
+        spParam.Add("PI_USER_ID", userId, DbType.Int32, ParameterDirection.Input);
+
+        spParam.Add("PO_RESULT_CODE", dbType: DbType.String, direction: ParameterDirection.Output, size: 20);
+        spParam.Add("PO_STATUS", dbType: DbType.Int32, direction: ParameterDirection.Output);
+        spParam.Add("PO_STATUS_MSG", dbType: DbType.String, direction: ParameterDirection.Output, size: 4000);
+        spParam.Add("PO_ERROR_DETAIL", dbType: DbType.String, direction: ParameterDirection.Output, size: 4000);
+
+        return spParam;
+    }
+
+    private static (string ResultCode, string? Message) ReadActionResult(DynamicParameters spParam)
+    {
+        // ไม่ throw เมื่อ PO_STATUS = 0 เหมือน SP ตัวอื่น
+        // เพราะเคสล้มเหลวของ action เป็นเรื่องปกติที่ต้องตอบ HTTP ต่างกัน (404 / 409)
+        // ไม่ใช่ error ที่ควรโยน exception
+        return (spParam.Get<string>("PO_RESULT_CODE") ?? string.Empty,
+                spParam.Get<string>("PO_STATUS_MSG"));
+    }
 }

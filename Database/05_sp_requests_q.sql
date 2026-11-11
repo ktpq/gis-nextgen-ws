@@ -111,6 +111,7 @@ BEGIN
                 r.priority,
                 r.created_at,
                 r.completed_at,
+                r.accepted_at,
                 reporter.name AS reporter_name,
                 tech.name     AS technician_name,
 
@@ -226,6 +227,7 @@ BEGIN
             q.priority             AS Priority,
             q.created_at           AS CreatedAt,
             q.completed_at         AS CompletedAt,
+            q.accepted_at          AS AcceptedAt,
             q.approved_at          AS ApprovedAt,
             q.started_at           AS StartedAt,
             q.thumbnail_object_key AS ThumbnailObjectKey,

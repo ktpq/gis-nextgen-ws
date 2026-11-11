@@ -121,6 +121,7 @@ BEGIN
             r.priority             AS Priority,
             r.created_at           AS CreatedAt,
             r.completed_at         AS CompletedAt,
+            r.accepted_at          AS AcceptedAt,
             ap.approved_at         AS ApprovedAt,
             st.started_at          AS StartedAt
         FROM dbo.requests r

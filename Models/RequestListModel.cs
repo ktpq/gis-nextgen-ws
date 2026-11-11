@@ -25,6 +25,9 @@ public class RequestListModel
 
     public DateTime CreatedAt { set; get; }
     public DateTime? CompletedAt { set; get; }
+
+    // เวลาที่ช่างกดรับงาน ใช้เติมเวลาให้ขั้น "ช่างรับงาน" บนไทม์ไลน์
+    public DateTime? AcceptedAt { set; get; }
     public DateTime? ApprovedAt { set; get; }
     public DateTime? StartedAt { set; get; }
 
